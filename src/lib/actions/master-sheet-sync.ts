@@ -736,31 +736,59 @@ export async function sortSheetTab(
   sheets: SheetsClient,
   tabName: string
 ): Promise<void> {
+  if (!SHEET_ID) return
   try {
     const meta = await sheets.spreadsheets.get({
       spreadsheetId: SHEET_ID,
-      fields: 'sheets.properties(sheetId,title)',
+      fields: 'sheets(properties(sheetId,title),merges)',
     })
-    const sheetProp = meta.data.sheets?.find(
+    const sheetObj = meta.data.sheets?.find(
       (s: { properties?: { title?: string | null; sheetId?: number | null } | null }) => s.properties?.title === tabName
-    )?.properties
-    if (!sheetProp || sheetProp.sheetId === undefined) return
+    )
+    const sheetProp = sheetObj?.properties
+    if (!sheetProp || sheetProp.sheetId === undefined || sheetProp.sheetId === null) return
 
     const sheetId = sheetProp.sheetId
-    const { order, headerRow } = await resolveOrder(sheets, tabName)
+    const { qtab, order, headerRow } = await resolveOrder(sheets, tabName)
 
     const dateColIndex = order.indexOf('วันที่') >= 0 ? order.indexOf('วันที่') : 0
     const custColIndex = order.indexOf('ลูกค้า') >= 0 ? order.indexOf('ลูกค้า') : 3
+
+    // Bound sortRange to the actual last populated row so stray merges far below
+    // the data (e.g. empty rows 13000+) never cause Google Sheets sortRange to fail.
+    const dateColLetter = columnLetter(dateColIndex)
+    const dateColRes = await sheets.spreadsheets.values.get({
+      spreadsheetId: SHEET_ID,
+      range: `${qtab}!${dateColLetter}1:${dateColLetter}`,
+      valueRenderOption: 'FORMATTED_VALUE',
+    })
+    const colValues = dateColRes.data.values || []
+    let lastDataRow = colValues.length
+    while (lastDataRow > headerRow && !String(colValues[lastDataRow - 1]?.[0] ?? '').trim()) {
+      lastDataRow--
+    }
+    if (lastDataRow <= headerRow) return
+
+    // Unmerge any vertical merges that overlap the actual data rows (sortRange rejects them)
+    const blockingMerges = (sheetObj?.merges || []).filter((m) => {
+      const sr = m.startRowIndex ?? 0
+      const er = m.endRowIndex ?? 0
+      const sc = m.startColumnIndex ?? 0
+      const ec = m.endColumnIndex ?? 0
+      return er - sr > 1 && er > headerRow && sr < lastDataRow && ec > 0 && sc < order.length
+    })
 
     await sheets.spreadsheets.batchUpdate({
       spreadsheetId: SHEET_ID,
       requestBody: {
         requests: [
+          ...blockingMerges.map((range) => ({ unmergeCells: { range } })),
           {
             sortRange: {
               range: {
                 sheetId: sheetId,
                 startRowIndex: headerRow, // Skip header row
+                endRowIndex: lastDataRow,
                 startColumnIndex: 0,
                 endColumnIndex: order.length,
               },
@@ -779,7 +807,7 @@ export async function sortSheetTab(
         ],
       },
     })
-    console.log(`[MASTER_SHEET] Auto-sorted tab '${tabName}' chronologically by Date and Customer.`)
+    console.log(`[MASTER_SHEET] Auto-sorted tab '${tabName}' rows ${headerRow + 1}..${lastDataRow} chronologically by Date and Customer.`)
   } catch (err) {
     console.warn(`[MASTER_SHEET] Auto-sort tab '${tabName}' warning:`, err)
   }
@@ -1147,6 +1175,9 @@ export async function backfillMasterSheet(
         await applyMasterRowFormat(sheets, res.data.updates?.updatedRange)
       }
       totalAppended += rows.length
+      if (rows.length > 0) {
+        await sortSheetTab(sheets, tabName)
+      }
     }
 
     return { success: true, count: totalAppended, jobIdsFilled: totalJobIdsFilled }
