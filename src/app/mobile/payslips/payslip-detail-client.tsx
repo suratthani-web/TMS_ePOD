@@ -8,6 +8,7 @@ import type { VoucherData } from "@/lib/payslip/voucher"
 import { Button } from "@/components/ui/button"
 import { FileDown, Loader2, ChevronLeft, ChevronRight, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 
 interface Props {
   id?: string
@@ -137,7 +138,7 @@ export function PayslipDetailClient({ kind, grid, voucher, title, subtitle }: Pr
       pdf.save(`${safeName}.pdf`)
     } catch (e) {
       console.error(e)
-      alert("สร้าง PDF ไม่สำเร็จ กรุณาลองใหม่")
+      toast.error("สร้าง PDF ไม่สำเร็จ กรุณาลองใหม่")
     } finally {
       setPdfLoading(false)
     }

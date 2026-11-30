@@ -123,7 +123,7 @@ export default function CustomerBillingHistory() {
   }
 
   const handleRecall = async (id: string) => {
-    if (!confirm("⚠️ คำเตือน: คุณกำลังจะดึงรายการบิลนี้กลับไปแก้ไข\\n\\nเอกสารนี้จะถูกลบ และรายการงานในบิลจะกลับไปสถานะ 'รอวางบิล'\\nยืนยันการดำเนินการ?")) return
+    if (!confirm("⚠️ คำเตือน: คุณกำลังจะดึงรายการบิลนี้กลับไปแก้ไข\n\nเอกสารนี้จะถูกลบ และรายการงานในบิลจะกลับไปสถานะ 'รอวางบิล'\nยืนยันการดำเนินการ?")) return
     setProcessingId(id)
     try {
         const res = await recallBillingNote(id)
@@ -309,8 +309,8 @@ export default function CustomerBillingHistory() {
                  ) : filteredNotes.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="h-64 text-center">
-                      <div className="flex flex-col items-center justify-center text-gray-400 gap-4">
-                        <div className="p-4 bg-gray-50 rounded-full">
+                      <div className="flex flex-col items-center justify-center text-muted-foreground gap-4">
+                        <div className="p-4 bg-muted rounded-full">
                            <FileText size={48} className="opacity-20" />
                         </div>
                         <p className="font-bold">ไม่พบรายการใบวางบิล</p>

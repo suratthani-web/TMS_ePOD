@@ -189,7 +189,7 @@ export default function NotificationSettingsPage() {
                                 <PremiumButton 
                                     onClick={handleSave} 
                                     disabled={loading || saving} 
-                                    className="w-full h-20 rounded-[2rem] bg-primary text-foreground font-black italic tracking-[0.3em] shadow-[0_30px_60px_rgba(255,30,133,0.3)] border-0 text-lg gap-6 group/save"
+                                    className="w-full h-20 rounded-[2rem] bg-primary text-primary-foreground font-black italic tracking-[0.3em] shadow-[0_30px_60px_rgba(255,30,133,0.3)] border-0 text-lg gap-6 group/save"
                                   >
                                     {saving ? <Loader2 size={24} className="animate-spin" /> : <Save size={24} className="group-hover/save:scale-125 transition-transform" />}
                                     {saving ? t('settings_pages.notifications.syncing') : t('settings_pages.notifications.commit_config')}

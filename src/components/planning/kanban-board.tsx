@@ -406,7 +406,7 @@ function JobCard({ job, isOverlay }: { job: Job; isOverlay?: boolean }) {
             
             <div className="flex justify-between items-start mb-6">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-muted/50 border border-border/5 flex items-center justify-center text-foreground/40 group-hover/card:bg-primary group-hover/card:text-foreground transition-all duration-500">
+                    <div className="w-10 h-10 rounded-xl bg-muted/50 border border-border/5 flex items-center justify-center text-foreground/40 group-hover/card:bg-primary group-hover/card:text-primary-foreground transition-all duration-500">
                         <Package size={18} strokeWidth={2.5} />
                     </div>
                     <div>

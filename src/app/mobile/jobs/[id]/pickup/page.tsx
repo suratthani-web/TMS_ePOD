@@ -228,7 +228,7 @@ export default function JobPickupPage() {
   if (completed) {
     return (
         <div className="min-h-full bg-background flex flex-col items-center justify-center p-6 text-center">
-            <div className="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center mb-6 animate-bounce">
+            <div className="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center mb-6">
                 <ShieldCheck size={48} className="text-white" />
             </div>
             <h1 className="text-2xl font-bold text-foreground mb-2 tracking-tight">สำเร็จ!</h1>
@@ -259,7 +259,7 @@ export default function JobPickupPage() {
             <div className="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center text-emerald-500 mb-2">
                 <ShieldCheck size={48} />
             </div>
-            <h1 className="text-2xl font-black text-foreground italic">รับสินค้าเรียบร้อยแล้ว</h1>
+            <h1 className="text-2xl font-black text-foreground">รับสินค้าเรียบร้อยแล้ว</h1>
             <p className="text-muted-foreground text-sm font-medium max-w-xs">
                 งานนี้ได้รับการบันทึกข้อมูลการรับสินค้าแล้ว เลือกขั้นตอนถัดไปได้เลยครับ
             </p>

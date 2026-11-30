@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Script from 'next/script'
+import { toast } from 'sonner'
 
 // Declare global liff property on window
 declare global {
@@ -178,7 +179,7 @@ function SignatureContent() {
                         window.liff.closeWindow()
                     } else {
                         // Web fallback
-                        alert('บันทึกสำเร็จ! ขอบคุณครับ')
+                        toast.success('บันทึกสำเร็จ! ขอบคุณครับ')
                     }
                 }, 2000)
             } else {

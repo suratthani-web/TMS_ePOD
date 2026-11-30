@@ -337,7 +337,7 @@ export function FuelJobAnalyticsTable({ data }: { data: FuelIntelligenceSummary 
               className={cn(
                 "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap",
                 viewMode === mode.id
-                  ? "bg-primary text-foreground shadow-md"
+                  ? "bg-primary text-primary-foreground shadow-md"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >

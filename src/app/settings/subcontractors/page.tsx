@@ -17,7 +17,6 @@ import {
     ShieldCheck,
     TrendingUp,
     Network,
-    Zap,
     Activity,
     Globe,
     Save,
@@ -297,7 +296,7 @@ export default function SubcontractorsPage() {
                                     <tr key={item.Sub_ID} className="group/row hover:bg-primary/[0.03] transition-all duration-500">
                                         <td className="px-12 py-8">
                                             <div className="flex items-center gap-6">
-                                                <div className="w-14 h-14 rounded-2xl bg-muted/50 border border-border flex items-center justify-center text-primary group-hover/row:bg-primary group-hover/row:text-foreground transition-all duration-500 shadow-xl group-hover/row:shadow-[0_0_30px_rgba(255,30,133,0.3)] group-hover/row:-rotate-3">
+                                                <div className="w-14 h-14 rounded-2xl bg-muted/50 border border-border flex items-center justify-center text-primary group-hover/row:bg-primary group-hover/row:text-primary-foreground transition-all duration-500 shadow-xl group-hover/row:shadow-[0_0_30px_rgba(255,30,133,0.3)] group-hover/row:-rotate-3">
                                                     <Briefcase size={22} strokeWidth={2.5} />
                                                 </div>
                                                 <div>
@@ -344,7 +343,7 @@ export default function SubcontractorsPage() {
                                         </td>
                                         <td className="px-12 py-8 text-right">
                                             <div className="flex justify-end gap-3 opacity-0 group-hover/row:opacity-100 transition-all duration-500 translate-x-4 group-hover/row:translate-x-0">
-                                                <button onClick={() => handleOpenDialog(item)} className="h-11 w-11 flex items-center justify-center rounded-xl bg-muted/50 border border-border text-muted-foreground hover:bg-primary hover:text-foreground transition-all shadow-xl">
+                                                <button onClick={() => handleOpenDialog(item)} className="h-11 w-11 flex items-center justify-center rounded-xl bg-muted/50 border border-border text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-xl">
                                                     <Edit size={16} />
                                                 </button>
                                                 <button onClick={() => handleDelete(item.Sub_ID)} className="h-11 w-11 flex items-center justify-center rounded-xl bg-muted/50 border border-border text-rose-800 hover:bg-rose-500 hover:text-foreground transition-all shadow-xl">
@@ -357,10 +356,6 @@ export default function SubcontractorsPage() {
                             )}
                         </tbody>
                     </table>
-                </div>
-                <div className="p-8 border-t border-border bg-muted/30 flex items-center justify-between">
-                    <p className="text-base font-bold font-black text-muted-foreground uppercase tracking-tight">Sub-Contractor Financial Matrix Node</p>
-                    <Zap size={16} className="text-primary/20" />
                 </div>
             </div>
 
@@ -500,7 +495,7 @@ export default function SubcontractorsPage() {
 
                     <DialogFooter className="p-6 sm:p-10 border-t border-border bg-muted/25 gap-4 sm:gap-6 flex-row shrink-0">
                         <PremiumButton variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1 sm:flex-none h-14 sm:h-16 px-6 sm:px-10 rounded-[1.2rem] sm:rounded-[1.5rem] border-border text-muted-foreground hover:text-foreground uppercase tracking-normal text-base sm:text-lg font-bold font-black">{t('settings_pages.subcontractors.dialog.abort')}</PremiumButton>
-                        <PremiumButton onClick={handleSave} disabled={saving} className="flex-1 sm:flex-none h-14 sm:h-16 px-8 sm:px-12 rounded-[1.5rem] sm:rounded-[2rem] gap-3 sm:gap-4 shadow-[0_20px_50px_rgba(255,30,133,0.3)] sm:min-w-[200px] text-lg sm:text-xl tracking-normal bg-primary text-foreground border-0">
+                        <PremiumButton onClick={handleSave} disabled={saving} className="flex-1 sm:flex-none h-14 sm:h-16 px-8 sm:px-12 rounded-[1.5rem] sm:rounded-[2rem] gap-3 sm:gap-4 shadow-[0_20px_50px_rgba(255,30,133,0.3)] sm:min-w-[200px] text-lg sm:text-xl tracking-normal bg-primary text-primary-foreground border-0">
                             {saving ? <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin" /> : <Save className="w-5 h-5 sm:w-6 sm:h-6" />}
                             {t('settings_pages.subcontractors.dialog.execute')}
                         </PremiumButton>

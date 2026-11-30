@@ -530,7 +530,7 @@ export function PlanningClient({
                                 canAssign={canAssign}
                                 canDelete={canDelete}
                                 trigger={
-                                    <button className="flex items-center gap-2 bg-primary text-foreground px-6 py-2.5 h-11 rounded-xl font-black text-xs uppercase tracking-widest hover:brightness-110 transition-all shadow-lg active:scale-95 group whitespace-nowrap">
+                                    <button className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 h-11 rounded-xl font-black text-xs uppercase tracking-widest hover:brightness-110 transition-all shadow-lg active:scale-95 group whitespace-nowrap">
                                         <Plus size={16} className="group-hover:rotate-90 transition-transform duration-300" strokeWidth={3} />
                                         {t('planning.new_job')}
                                     </button>

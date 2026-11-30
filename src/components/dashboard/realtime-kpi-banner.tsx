@@ -173,7 +173,7 @@ export function RealtimeKPIBanner({ branchId, initialData }: Props) {
       {/* SOS Alert */}
       {data.today.sos > 0 && (
         <div className="flex items-center gap-2 px-4 py-2 bg-red-500/10 border-t border-red-500/30 text-red-600">
-          <AlertTriangle className="w-4 h-4 animate-bounce" />
+          <AlertTriangle className="w-4 h-4 animate-pulse shrink-0" />
           <span className="text-sm font-black">SOS! มี {data.today.sos} งานฉุกเฉิน — ตรวจสอบด่วน</span>
         </div>
       )}

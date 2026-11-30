@@ -176,9 +176,15 @@ interface SidebarProps {
   collapsed?: boolean
   onToggle?: () => void
   onCustomerResolved?: (isCustomer: boolean) => void
+  isMobileDrawer?: boolean
 }
 
-export function Sidebar({ collapsed = false, onToggle, onCustomerResolved }: SidebarProps) {
+export function Sidebar({
+  collapsed = false,
+  onToggle,
+  onCustomerResolved,
+  isMobileDrawer = false,
+}: SidebarProps) {
   const pathname = usePathname()
   const { t, language } = useLanguage()
   const [sidebarState, setSidebarState] = React.useState<{
@@ -298,7 +304,8 @@ export function Sidebar({ collapsed = false, onToggle, onCustomerResolved }: Sid
       animate={{ x: 0, width: collapsed ? 80 : 240 }}
       transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
       className={cn(
-        "h-screen z-[1000] flex flex-col font-sans",
+        isMobileDrawer ? "h-full z-10" : "h-screen z-[1000]",
+        "flex flex-col font-sans",
         "glass-elite"
       )}
     >
@@ -308,12 +315,13 @@ export function Sidebar({ collapsed = false, onToggle, onCustomerResolved }: Sid
         collapsed ? "h-16 px-3" : "h-24 px-5"
       )}>
         <button
+          type="button"
           onClick={onToggle}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={isMobileDrawer ? "ปิดเมนู" : (collapsed ? "Expand sidebar" : "Collapse sidebar")}
+          title={isMobileDrawer ? "ปิดเมนู" : (collapsed ? "Expand sidebar" : "Collapse sidebar")}
           className={cn(
-            "absolute z-[1001] p-1.5 rounded-full bg-primary text-white shadow-md transition-all duration-300 hover:scale-105 active:scale-95",
-            collapsed ? "right-2 top-2" : "-right-3 top-6"
+            "absolute z-[1001] p-1.5 rounded-full bg-primary text-primary-foreground shadow-md transition-all duration-300 hover:scale-105 active:scale-95",
+            isMobileDrawer ? "right-3 top-6" : (collapsed ? "right-2 top-2" : "-right-3 top-6")
           )}
         >
           <ChevronLeft
@@ -384,6 +392,7 @@ export function Sidebar({ collapsed = false, onToggle, onCustomerResolved }: Sid
                             collapsed={collapsed} 
                             pathname={pathname} 
                             t={t} 
+                            onNavigate={isMobileDrawer ? onToggle : undefined}
                          />
                       ))}
                     </div>
@@ -401,7 +410,19 @@ export function Sidebar({ collapsed = false, onToggle, onCustomerResolved }: Sid
   )
 }
 
-function SidebarItem({ item, collapsed, pathname, t }: { item: NavItem, collapsed: boolean, pathname: string | null, t: Translate }) {
+function SidebarItem({
+    item,
+    collapsed,
+    pathname,
+    t,
+    onNavigate,
+}: {
+    item: NavItem
+    collapsed: boolean
+    pathname: string | null
+    t: Translate
+    onNavigate?: () => void
+}) {
     const isActive = pathname === item.href
     const [tooltipTop, setTooltipTop] = React.useState<number | null>(null)
     const label = t(item.titleKey)
@@ -420,6 +441,7 @@ function SidebarItem({ item, collapsed, pathname, t }: { item: NavItem, collapse
             className="block group relative"
             title={collapsed ? label : undefined}
             aria-label={label}
+            onClick={() => onNavigate?.()}
             onMouseEnter={showTooltip}
             onMouseLeave={() => setTooltipTop(null)}
             onFocus={showTooltip}

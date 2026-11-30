@@ -131,7 +131,7 @@ export default function DriverPaymentHistory() {
   }
 
   const handleRecall = async (id: string) => {
-    if (!confirm("⚠️ คำเตือน: คุณกำลังจะดึงรายการจ่ายเงินนี้กลับไปแก้ไข\\n\\nเอกสารสรุปนี้จะถูกลบ และรายการงานจะกลับไปสถานะ 'รอจ่ายเงิน'\\nยืนยันการดำเนินการ?")) return
+    if (!confirm("⚠️ คำเตือน: คุณกำลังจะดึงรายการจ่ายเงินนี้กลับไปแก้ไข\n\nเอกสารสรุปนี้จะถูกลบ และรายการงานจะกลับไปสถานะ 'รอจ่ายเงิน'\nยืนยันการดำเนินการ?")) return
     setProcessingId(id)
     try {
         const res = await recallDriverPayment(id)

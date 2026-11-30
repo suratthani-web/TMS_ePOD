@@ -34,12 +34,12 @@ export default async function AdminLeavesPage() {
 
   return (
     <div className="space-y-8 pb-20 p-4 lg:p-10">
-        {/* Tactical Elite Header */}
+        {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-background/60 backdrop-blur-3xl p-8 rounded-3xl border border-primary/20 shadow-xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 blur-[120px] rounded-full -mr-40 -mt-40 pointer-events-none" />
             
             <div className="relative z-10 space-y-4">
-                <Link href="/dashboard" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-all font-black uppercase tracking-[0.1em] text-xs font-bold group/back italic leading-none">
+                <Link href="/dashboard" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-all text-xs font-bold group/back leading-none">
                     <ArrowLeft className="w-3.5 h-3.5 group-hover/back:-translate-x-1 transition-transform" /> 
                     ศูนย์ควบคุม (COMMAND CENTRE)
                 </Link>
@@ -48,10 +48,10 @@ export default async function AdminLeavesPage() {
                         <Calendar size={24} strokeWidth={2.5} />
                     </div>
                     <div>
-                        <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-widest uppercase leading-none italic premium-text-gradient">
+                        <h1 className="text-3xl lg:text-4xl font-black text-foreground leading-tight premium-text-gradient">
                             การลาของพนักงาน
                         </h1>
-                        <p className="text-[10px] font-black text-primary uppercase tracking-[0.6em] mt-1 opacity-80 italic">Operator Availability & Schedule Matrix</p>
+                        <p className="text-xs font-semibold text-primary mt-1">ตารางวันลาและความพร้อมของพนักงานขับรถ</p>
                     </div>
                 </div>
             </div>
@@ -59,7 +59,7 @@ export default async function AdminLeavesPage() {
             <div className="flex flex-col items-end gap-3 relative z-10">
                 <div className="bg-primary/10 border border-primary/20 px-5 py-2 rounded-xl flex items-center gap-3 backdrop-blur-md shadow-lg">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(255,30,133,1)]" />
-                    <span className="text-primary font-black uppercase tracking-widest italic text-xs">{leaves?.filter((l: { Status?: string | null }) => l.Status === 'Pending').length || 0} รายการรอตรวจ</span>
+                    <span className="text-primary font-bold text-xs">{leaves?.filter((l: { Status?: string | null }) => l.Status === 'Pending').length || 0} รายการรอตรวจ</span>
                 </div>
             </div>
         </div>
@@ -68,7 +68,7 @@ export default async function AdminLeavesPage() {
               {(!leaves || leaves.length === 0) ? (
                   <div className="bg-muted/30 rounded-2xl p-16 text-center border-2 border-dashed border-border/10">
                       <Calendar className="mx-auto mb-4 text-muted-foreground opacity-20" size={48} />
-                      <p className="text-muted-foreground font-black text-sm uppercase tracking-widest">ไม่มีคำขอลาในขณะนี้</p>
+                      <p className="text-muted-foreground font-bold text-sm">ไม่มีคำขอลาในขณะนี้</p>
                   </div>
               ) : (
                   leaves.map((leave: DriverLeave) => (
@@ -90,9 +90,9 @@ export default async function AdminLeavesPage() {
                                               <EntityAvatar kind="driver" id={leave.Driver_ID} name={leave.Driver_Name} className="w-full h-full rounded-[inherit] border-0 bg-transparent" />
                                           </div>
                                           <div>
-                                              <h3 className="text-xl font-black text-foreground leading-tight uppercase italic">{leave.Driver_Name || 'ไม่ระบุชื่อ'}</h3>
+                                              <h3 className="text-xl font-black text-foreground leading-tight">{leave.Driver_Name || 'ไม่ระบุชื่อ'}</h3>
                                               <div className="flex items-center gap-2 mt-0.5">
-                                                  <Badge variant="outline" className="rounded-md bg-primary/5 text-primary border-primary/20 font-black text-[9px] uppercase tracking-widest">{leave.Leave_Type}</Badge>
+                                                  <Badge variant="outline" className="rounded-md bg-primary/5 text-primary border-primary/20 font-bold text-[11px] tracking-wide">{leave.Leave_Type}</Badge>
                                               </div>
                                           </div>
                                       </div>
@@ -101,8 +101,8 @@ export default async function AdminLeavesPage() {
                                           <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-xl border border-border/5">
                                               <Calendar className="text-primary" size={16} />
                                               <div>
-                                                  <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">ช่วงเวลาที่ลา</p>
-                                                  <p className="text-foreground font-black text-xs uppercase">
+                                                  <p className="text-[11px] font-bold text-muted-foreground">ช่วงเวลาที่ลา</p>
+                                                  <p className="text-foreground font-bold text-xs">
                                                       {new Date(leave.Start_Date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                                                       {" - "}
                                                       {new Date(leave.End_Date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
@@ -112,9 +112,9 @@ export default async function AdminLeavesPage() {
                                           <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-xl border border-border/5">
                                               <Clock className="text-accent" size={16} />
                                               <div>
-                                                  <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">สถานะรายการ</p>
+                                                  <p className="text-[11px] font-bold text-muted-foreground">สถานะรายการ</p>
                                                   <p className={cn(
-                                                      "font-black uppercase tracking-widest text-xs",
+                                                      "font-bold text-xs",
                                                       leave.Status === 'Approved' ? "text-emerald-500" : 
                                                       leave.Status === 'Rejected' ? "text-red-500" : "text-amber-500"
                                                   )}>
@@ -125,12 +125,12 @@ export default async function AdminLeavesPage() {
                                           </div>
                                       </div>
 
-                                      <div className="p-4 bg-muted/20 rounded-xl border border-border/5 italic text-muted-foreground font-bold relative overflow-hidden text-sm">
-                                          <div className="flex items-center gap-2 mb-1.5 text-muted-foreground/40 relative z-10">
+                                      <div className="p-4 bg-muted/20 rounded-xl border border-border/5 text-muted-foreground font-medium relative overflow-hidden text-sm">
+                                          <div className="flex items-center gap-2 mb-1.5 text-muted-foreground/70 relative z-10">
                                               <FileText size={12} />
-                                              <span className="text-[8px] font-black uppercase tracking-widest italic">Reasoning & Log Data</span>
+                                              <span className="text-[11px] font-bold">เหตุผลการลา</span>
                                           </div>
-                                          <p className="relative z-10 uppercase tracking-tight font-black">"{leave.Reason || 'ไม่ได้ระบุเหตุผล'}"</p>
+                                          <p className="relative z-10 font-bold text-foreground/90">"{leave.Reason || 'ไม่ได้ระบุเหตุผล'}"</p>
                                           <FileText size={60} className="absolute bottom-[-20%] right-[-5%] text-foreground/[0.03] -rotate-12 pointer-events-none" />
                                       </div>
                                   </div>

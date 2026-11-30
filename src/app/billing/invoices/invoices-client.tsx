@@ -9,7 +9,6 @@ import {
   Plus, 
   Search, 
   FileText,
-  Zap,
   ShieldCheck,
   Building2,
   Calculator,
@@ -139,12 +138,12 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
                 <div className="p-1.5 bg-primary/20 rounded-lg shadow-lg">
                     <FileText className="text-primary" size={16} />
                 </div>
-                <h2 className="text-xs font-bold font-black text-primary uppercase tracking-[0.4em]">{t('invoices.protocol_header')}</h2>
+                <h2 className="text-xs font-black text-primary uppercase tracking-wide">{t('invoices.protocol_header')}</h2>
             </div>
-            <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tighter flex items-center gap-4 uppercase premium-text-gradient italic">
+            <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight flex items-center gap-4 premium-text-gradient">
                 {t('invoices.engine_title')}
             </h1>
-            <p className="text-muted-foreground font-bold text-sm tracking-wide opacity-80 uppercase tracking-widest leading-relaxed">
+            <p className="text-muted-foreground font-bold text-sm tracking-normal opacity-80 leading-relaxed">
               {activeTab === 'missions' ? t('invoices.missions_desc') : 
                activeTab === 'create' ? "ออกใบแจ้งหนี้จากรายการที่เลือกหรือสร้างใหม่" : 
                t('invoices.engine_subtitle')}
@@ -179,7 +178,7 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
           <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent pointer-events-none" />
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 relative z-10">
             <div className="flex-1 max-w-2xl space-y-2">
-              <Label className="text-xs font-bold font-black uppercase tracking-[0.3em] text-muted-foreground ml-1">{t('invoices.search_matrix')}</Label>
+              <Label className="text-xs font-bold tracking-wide text-muted-foreground ml-1">{t('invoices.search_matrix')}</Label>
               <div className="relative group/search">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-hover/search:text-primary transition-colors duration-300" size={16} />
                 <Input
@@ -276,8 +275,8 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
                                 <Calculator className="text-primary" size={24} />
                             </div>
                             <div className="space-y-0.5">
-                                <p className="text-[10px] font-bold font-black text-primary uppercase tracking-[0.4em]">{t('invoices.selection_active')}</p>
-                                <h4 className="text-2xl font-black text-foreground tracking-tighter uppercase">{selectedJobIds.length} {t('invoices.missions_identified')}</h4>
+                                <p className="text-[11px] font-bold text-primary tracking-wide">{t('invoices.selection_active')}</p>
+                                <h4 className="text-2xl font-black text-foreground tracking-tight">{selectedJobIds.length} {t('invoices.missions_identified')}</h4>
                             </div>
                         </div>
                         <PremiumButton onClick={handleCreateFromSelection} className="h-12 px-8 rounded-xl shadow-lg text-sm font-black tracking-widest group">
@@ -293,36 +292,36 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent pointer-events-none" />
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
                         <div className="space-y-2">
-                            <Label className="text-[10px] font-bold font-black uppercase tracking-[0.3em] text-muted-foreground ml-1">{t('invoices.target_account')}</Label>
+                            <Label className="text-[11px] font-bold tracking-wide text-muted-foreground ml-1">{t('invoices.target_account')}</Label>
                             <Select
                                 value={selectedCustomerId}
                                 onValueChange={setSelectedCustomerId}
                             >
-                                <SelectTrigger className="w-full h-11 bg-muted/50 border-border/5 text-foreground font-black rounded-xl px-4 uppercase tracking-widest text-xs focus:ring-primary/20 transition-all">
+                                <SelectTrigger className="w-full h-11 bg-muted/50 border-border/5 text-foreground font-black rounded-xl px-4 tracking-normal text-xs focus:ring-primary/20 transition-all">
                                     <SelectValue placeholder={t('billing_customer.locate_customer')} />
                                 </SelectTrigger>
                                 <SelectContent className="bg-card border-border/10 text-foreground">
-                                    <SelectItem value="all" className="uppercase tracking-widest text-[10px] font-bold">{t('billing_customer.all_accounts')}</SelectItem>
+                                    <SelectItem value="all" className="tracking-normal text-xs font-bold">{t('billing_customer.all_accounts')}</SelectItem>
                                     {customers.map(c => (
-                                        <SelectItem key={c.Customer_ID} value={c.Customer_ID} className="uppercase tracking-widest text-[10px] font-bold">{c.Customer_Name}</SelectItem>
+                                        <SelectItem key={c.Customer_ID} value={c.Customer_ID} className="tracking-normal text-xs font-bold">{c.Customer_Name}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-[10px] font-bold font-black uppercase tracking-[0.3em] text-muted-foreground ml-1">{t('invoices.date_start')}</Label>
+                            <Label className="text-[11px] font-bold tracking-wide text-muted-foreground ml-1">{t('invoices.date_start')}</Label>
                             <div className="relative group">
                                 <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-primary opacity-50 group-hover:opacity-100 transition-opacity" size={14} />
                                 <input
                                     type="date"
                                     value={dateFrom}
                                     onChange={(e) => setDateFrom(e.target.value)}
-                                    className="w-full h-11 bg-muted/50 border-border/5 text-foreground font-black rounded-xl pl-10 pr-4 uppercase tracking-widest text-xs focus:bg-muted/80 transition-all outline-none"
+                                    className="w-full h-11 bg-muted/50 border-border/5 text-foreground font-black rounded-xl pl-10 pr-4 tracking-normal text-xs focus:bg-muted/80 transition-all outline-none"
                                 />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-[10px] font-bold font-black uppercase tracking-[0.3em] text-muted-foreground ml-1">{t('invoices.date_end')}</Label>
+                            <Label className="text-[11px] font-bold tracking-wide text-muted-foreground ml-1">{t('invoices.date_end')}</Label>
                             <div className="relative group">
                                 <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-primary opacity-50 group-hover:opacity-100 transition-opacity" size={14} />
                                 <input
@@ -352,10 +351,10 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
                 
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between p-8 gap-6 relative z-10 border-b border-border/5">
                 <div className="space-y-1">
-                    <h3 className="text-xl font-black text-foreground tracking-tighter uppercase premium-text-gradient italic">
+                    <h3 className="text-xl font-black text-foreground tracking-tight premium-text-gradient">
                         {activeTab === 'missions' ? t('invoices.missions_registry_title') : t('invoices.ledger_title')}
                     </h3>
-                    <p className="text-xs font-bold font-black text-muted-foreground uppercase tracking-[0.4em] italic opacity-60">
+                    <p className="text-xs font-bold text-muted-foreground tracking-normal opacity-75">
                         {activeTab === 'missions' ? t('invoices.missions_registry_subtitle') : t('invoices.ledger_subtitle')}
                     </p>
                 </div>
@@ -386,11 +385,11 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
                                 </div>
                             </th>
                         )}
-                        <th className="px-6 py-4 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">{activeTab === 'missions' ? t('invoices.col_mission_id') : t('invoices.col_id')}</th>
-                        <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">{t('invoices.col_entity')}</th>
-                        <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground text-center">{activeTab === 'missions' ? t('invoices.col_plan_date') : t('invoices.col_vector')}</th>
-                        <th className="px-4 py-4 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground text-right">{activeTab === 'missions' ? t('invoices.col_value') : t('invoices.col_value')}</th>
-                        <th className="px-6 py-4 text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground text-center">{t('invoices.col_status')}</th>
+                        <th className="px-6 py-4 text-[11px] font-black uppercase tracking-wide text-muted-foreground">{activeTab === 'missions' ? t('invoices.col_mission_id') : t('invoices.col_id')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black uppercase tracking-wide text-muted-foreground">{t('invoices.col_entity')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black uppercase tracking-wide text-muted-foreground text-center">{activeTab === 'missions' ? t('invoices.col_plan_date') : t('invoices.col_vector')}</th>
+                        <th className="px-4 py-4 text-[11px] font-black uppercase tracking-wide text-muted-foreground text-right">{activeTab === 'missions' ? t('invoices.col_value') : t('invoices.col_value')}</th>
+                        <th className="px-6 py-4 text-[11px] font-black uppercase tracking-wide text-muted-foreground text-center">{t('invoices.col_status')}</th>
                         <th className="px-6 py-4 w-16"></th>
                         </tr>
                     </thead>
@@ -462,8 +461,8 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
                                     <tr 
                                         key={job.Job_ID} 
                                         className={cn(
-                                            "group/row transition-all duration-500 cursor-pointer border-l-4 border-transparent",
-                                            selectedJobIds.includes(job.Job_ID) ? "bg-primary/10 border-primary shadow-inner" : "hover:bg-primary/[0.03]"
+                                            "group/row transition-all duration-300 cursor-pointer border border-border",
+                                            selectedJobIds.includes(job.Job_ID) ? "bg-primary/10" : "hover:bg-primary/[0.03]"
                                         )}
                                         onClick={() => toggleJob(job.Job_ID)}
                                     >
@@ -510,7 +509,7 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
                                                     })()}
                                                 </span>
                                                 {job.Loaded_Qty && (
-                                                    <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mt-0.5 opacity-50">
+                                                    <span className="text-[11px] font-bold text-muted-foreground mt-0.5 opacity-70">
                                                         {job.Loaded_Qty} {language === 'th' ? 'ชิ้น' : 'pcs'} x ฿{(() => {
                                                             const total = job.Price_Cust_Total || 0;
                                                             const qty = job.Loaded_Qty || 1;
@@ -537,11 +536,11 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
 
                 <div className="p-6 border-t border-border/5 bg-muted/30 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] opacity-40">{t('invoices.engine_title')} Cluster v4.0</p>
+                        <p className="text-[11px] font-bold text-muted-foreground tracking-wide opacity-60">{t('invoices.engine_title')}</p>
                         <div className="h-3 w-px bg-muted/50" />
                         <div className="flex items-center gap-2">
                             <div className="w-1 h-1 rounded-full bg-primary" />
-                            <span className="text-[10px] font-bold font-black text-primary uppercase tracking-widest">DATA SYNCHRONIZED</span>
+                            <span className="text-[11px] font-bold text-primary uppercase tracking-wide">DATA SYNCHRONIZED</span>
                         </div>
                     </div>
                     <ShieldCheck size={14} className="text-primary opacity-20" />
@@ -549,12 +548,6 @@ export default function InvoicesClient({ initialInvoices, billableJobs, customer
             </div>
           </>
       )}
-
-      <div className="mt-12 text-center mb-16">
-        <div className="inline-flex items-center gap-3 px-6 py-2 glass-panel rounded-full text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] opacity-40 hover:opacity-100 transition-opacity">
-            <Zap size={12} className="text-primary" /> DRouteMind {t('invoices.engine_title')} • Matrix Synchronization v4.2
-        </div>
-      </div>
     </DashboardLayout>
   )
 }

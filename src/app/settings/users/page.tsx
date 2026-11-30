@@ -243,7 +243,7 @@ export default function UserSettingsPage() {
                             templateData={[{ Username: "user01", Name: "นาย สมชาย ใจดี", Branch_ID: "HQ", Role: "Staff", Password: "password123", Active_Status: "Active", Customer_ID: "" }]}
                             templateFilename="template_users.xlsx"
                         />
-                        <PremiumButton onClick={() => handleOpenDialog()} className="h-11 px-6 rounded-xl gap-2 shadow-lg bg-primary text-foreground border-0 text-[10px] font-black uppercase tracking-widest">
+                        <PremiumButton onClick={() => handleOpenDialog()} className="h-11 px-6 rounded-xl gap-2 shadow-lg bg-primary text-primary-foreground border-0 text-[10px] font-black uppercase tracking-widest">
                             <Plus size={16} strokeWidth={3} /> {t('settings_pages.users.add_user')}
                         </PremiumButton>
                     </div>
@@ -335,7 +335,7 @@ export default function UserSettingsPage() {
                                                  <div className="flex items-center justify-end gap-2 opacity-20 group-hover/row:opacity-100 transition-opacity">
                                                      <button 
                                                         onClick={() => handleOpenDialog(user)} 
-                                                        className="p-2 rounded-lg bg-muted/50 border border-border hover:bg-primary hover:text-black disabled:opacity-30 transition-all shadow-md"
+                                                        className="p-2 rounded-lg bg-muted/50 border border-border hover:bg-primary hover:text-primary-foreground disabled:opacity-30 transition-all shadow-md"
                                                         disabled={(user.Role === "Super Admin" || user.Role === "Admin") && currentRoleId !== 1}
                                                      >
                                                          <Edit size={14} />
@@ -479,7 +479,7 @@ export default function UserSettingsPage() {
                                             <span className="text-rose-500 ml-2 animate-bounce inline-block">*</span>
                                         </Label>
                                     </div>
-                                    <span className="text-[10px] font-black uppercase bg-primary text-foreground px-2 py-0.5 rounded-md italic">Mandatory</span>
+                                    <span className="text-[10px] font-black uppercase bg-primary text-primary-foreground px-2 py-0.5 rounded-md italic">Mandatory</span>
                                 </div>
                                 <Select 
                                     value={formData.Customer_ID || "none"} 
@@ -557,7 +557,7 @@ export default function UserSettingsPage() {
                                                             <div className="flex items-center gap-3">
                                                                 <div className={cn(
                                                                     "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
-                                                                    isAllowed ? "bg-primary text-foreground" : "bg-muted text-muted-foreground group-hover/perm:bg-muted/80"
+                                                                    isAllowed ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover/perm:bg-muted/80"
                                                                 )}>
                                                                     <item.icon size={18} />
                                                                 </div>
@@ -614,7 +614,7 @@ export default function UserSettingsPage() {
 
                     <DialogFooter className="p-4 sm:p-6 border-t border-border bg-muted/20 gap-4 sm:gap-6 flex-row shrink-0">
                         <PremiumButton variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1 sm:flex-none h-12 sm:h-14 px-6 sm:px-10 rounded-xl sm:rounded-2xl border-border text-muted-foreground hover:text-foreground uppercase tracking-normal text-sm sm:text-base font-bold font-black">{t('settings_pages.users.dialog.abort')}</PremiumButton>
-                        <PremiumButton onClick={handleSave} disabled={saving} className="flex-1 sm:flex-none h-12 sm:h-14 px-8 sm:px-12 rounded-xl sm:rounded-2xl gap-3 sm:gap-4 shadow-lg sm:min-w-[200px] text-base sm:text-lg tracking-normal bg-primary text-foreground border-0">
+                        <PremiumButton onClick={handleSave} disabled={saving} className="flex-1 sm:flex-none h-12 sm:h-14 px-8 sm:px-12 rounded-xl sm:rounded-2xl gap-3 sm:gap-4 shadow-lg sm:min-w-[200px] text-base sm:text-lg tracking-normal bg-primary text-primary-foreground border-0">
                             {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5" />}
                             {t('settings_pages.users.dialog.execute')}
                         </PremiumButton>

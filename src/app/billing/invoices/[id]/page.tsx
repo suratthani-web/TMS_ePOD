@@ -65,7 +65,7 @@ export default async function InvoiceViewPage({ params }: { params: Promise<{ id
             <div className="flex justify-between items-start mb-8">
                 <div>
                      {/* Company Logo/Name logic here (Hardcoded for now as placeholder) */}
-                     <h1 className="text-2xl font-bold text-indigo-800">DRouteMind</h1>
+                     <h1 className="text-2xl font-bold text-primary">DRouteMind</h1>
                      <p className="text-xl text-muted-foreground">
                         123 Transport Lane, Logistics City<br/>
                         Bangkok, 10110<br/>
@@ -130,16 +130,16 @@ export default async function InvoiceViewPage({ params }: { params: Promise<{ id
                             CO₂
                         </div>
                         <div>
-                            <h4 className="text-xs font-black text-emerald-800 uppercase tracking-widest mb-1">{t.co2_summary_title}</h4>
-                            <p className="text-[10px] text-emerald-600 font-bold opacity-60">DRouteMind ESG Protocol v2.5</p>
+                            <h4 className="text-xs font-black text-emerald-800 tracking-wide mb-1">{t.co2_summary_title}</h4>
+                            <p className="text-[11px] text-emerald-600 font-bold opacity-80">รายงานคาร์บอนฟุตพริ้นต์ DRouteMind</p>
                         </div>
                      </div>
                      <div className="text-right">
                         <div className="text-2xl font-black text-emerald-900 leading-none mb-1">
                             {totalCO2.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            <span className="text-[10px] uppercase ml-1 italic opacity-50">{t.co2_unit}</span>
+                            <span className="text-[11px] ml-1 opacity-70">{t.co2_unit}</span>
                         </div>
-                        <p className="text-[9px] font-black text-emerald-500 uppercase tracking-tighter">{t.co2_total_label}</p>
+                        <p className="text-[11px] font-bold text-emerald-600 tracking-normal">{t.co2_total_label}</p>
                      </div>
                 </div>
 

@@ -384,7 +384,7 @@ export function DriverDialog({
             <Button 
                 type="submit" 
                 disabled={loading} 
-                className="h-14 px-12 rounded-2xl bg-primary hover:brightness-110 text-foreground font-bold shadow-xl shadow-primary/20 gap-3"
+                className="h-14 px-12 rounded-2xl bg-primary hover:brightness-110 text-primary-foreground font-bold shadow-xl shadow-primary/20 gap-3"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save size={18} />}
               {mode === 'create' ? t('drivers.dialog.execute') : t('drivers.dialog.sync')}

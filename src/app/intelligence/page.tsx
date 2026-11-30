@@ -120,7 +120,7 @@ export default function ChatPage() {
                                     <div className={cn(
                                         "w-10 h-10 lg:w-12 lg:h-12 rounded-xl lg:rounded-2xl flex items-center justify-center shrink-0 border shadow-2xl shadow-xl",
                                         msg.role === 'user' 
-                                            ? 'bg-primary border-primary/20 text-foreground' 
+                                            ? 'bg-primary border-primary/20 text-primary-foreground' 
                                             : 'bg-muted/50 border-border/10 text-primary'
                                     )}>
                                         {msg.role === 'user' ? <User size={18} strokeWidth={2.5} className="lg:w-5 lg:h-5" /> : <Bot size={18} strokeWidth={2.5} className="lg:w-5 lg:h-5" />}
@@ -128,7 +128,7 @@ export default function ChatPage() {
                                     <div className={cn(
                                         "max-w-[85%] lg:max-w-[75%] p-5 lg:p-8 rounded-xl lg:rounded-[2.5rem] relative group/msg transition-all duration-300 shadow-3xl",
                                         msg.role === 'user' 
-                                        ? 'bg-primary text-foreground rounded-br-none shadow-primary/10' 
+                                        ? 'bg-primary text-primary-foreground rounded-br-none shadow-primary/10' 
                                         : 'bg-muted/40 text-muted-foreground border border-border/5 rounded-bl-none'
                                     )}>
                                         <div className="text-[12px] lg:text-[13px] font-black leading-relaxed whitespace-pre-wrap uppercase tracking-tight italic">
@@ -179,7 +179,7 @@ export default function ChatPage() {
                                 <PremiumButton 
                                     onClick={() => handleSend()}
                                     disabled={loading || !input.trim()}
-                                    className="h-14 w-14 lg:h-20 lg:w-20 rounded-xl lg:rounded-2xl bg-primary hover:bg-primary/80 text-foreground shadow-xl shadow-primary/20 transition-all hover:scale-110 active:scale-95 flex items-center justify-center shrink-0"
+                                    className="h-14 w-14 lg:h-20 lg:w-20 rounded-xl lg:rounded-2xl bg-primary hover:bg-primary/80 text-primary-foreground shadow-xl shadow-primary/20 transition-all hover:scale-110 active:scale-95 flex items-center justify-center shrink-0"
                                 >
                                     <Send size={20} strokeWidth={3} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform lg:w-6 lg:h-6" />
                                 </PremiumButton>

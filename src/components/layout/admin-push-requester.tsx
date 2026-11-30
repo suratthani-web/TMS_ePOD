@@ -106,18 +106,20 @@ export function AdminPushRequester({ userId }: Props) {
     <div className="fixed bottom-6 right-6 z-[9999] max-w-sm animate-in slide-in-from-bottom-5 duration-400">
       <div className="bg-background border border-border rounded-2xl shadow-2xl shadow-black/20 overflow-hidden">
         {/* Accent top bar */}
-        <div className="h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-blue-500" />
+        <div className="h-1 bg-primary text-primary-foreground border border-primary/20" />
         <div className="p-5">
           <div className="flex items-start gap-4">
             {/* Icon */}
-            <div className="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0 text-indigo-400">
-              <Bell size={22} className="animate-bounce" />
+            <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0 text-primary">
+              <Bell size={22} />
             </div>
             {/* Text */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1">
                 <p className="font-black text-foreground text-sm">เปิดรับการแจ้งเตือน</p>
                 <button
+                  type="button"
+                  aria-label="ปิด"
                   onClick={() => setShown(false)}
                   className="p-1 text-muted-foreground hover:text-foreground transition-colors rounded-lg"
                 >
@@ -129,14 +131,16 @@ export function AdminPushRequester({ userId }: Props) {
               </p>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={() => setShown(false)}
                   className="flex-1 px-3 py-2 text-xs font-bold text-muted-foreground hover:text-foreground border border-border rounded-xl hover:bg-muted/50 transition-all"
                 >
                   ภายหลัง
                 </button>
                 <button
+                  type="button"
                   onClick={handleAllow}
-                  className="flex-1 px-3 py-2 text-xs font-black text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/25 transition-all active:scale-95"
+                  className="flex-1 px-3 py-2 text-xs font-black text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow-md shadow-primary/25 transition-all active:scale-95"
                 >
                   เปิดเลย
                 </button>

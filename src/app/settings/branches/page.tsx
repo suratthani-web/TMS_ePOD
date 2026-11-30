@@ -166,7 +166,7 @@ export default function BranchSettingsPage() {
                 </div>
                 <PremiumButton 
                     onClick={() => setIsCreateDialogOpen(true)}
-                    className="h-16 px-10 rounded-2xl bg-primary text-foreground border-0 shadow-[0_20px_50px_rgba(255,30,133,0.3)] gap-4 text-xl tracking-normal"
+                    className="h-16 px-10 rounded-2xl bg-primary text-primary-foreground border-0 shadow-[0_20px_50px_rgba(255,30,133,0.3)] gap-4 text-xl tracking-normal"
                 >
                     <Plus size={20} /> {t('settings_pages.branches.add_branch')}
                 </PremiumButton>
@@ -445,7 +445,7 @@ export default function BranchSettingsPage() {
               <PremiumButton 
                 onClick={handleCreateBranch}
                 disabled={creating}
-                className="flex-1 h-14 sm:h-16 rounded-[1.5rem] sm:rounded-[2rem] bg-primary text-foreground font-black italic tracking-normal shadow-[0_20px_50px_rgba(255,30,133,0.3)] border-0"
+                className="flex-1 h-14 sm:h-16 rounded-[1.5rem] sm:rounded-[2rem] bg-primary text-primary-foreground font-black italic tracking-normal shadow-[0_20px_50px_rgba(255,30,133,0.3)] border-0"
               >
                 {creating ? <Loader2 size={24} className="animate-spin" /> : t('settings_pages.branches.dialog.execute')}
               </PremiumButton>

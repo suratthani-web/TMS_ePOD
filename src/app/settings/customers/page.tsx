@@ -272,7 +272,7 @@ export default function CustomersSettingsPage() {
                     }]}
                     templateFilename="droutemind_client_template.xlsx"
                 />
-                <PremiumButton onClick={() => handleOpenDialog()} className="h-11 px-6 rounded-xl shadow-lg bg-primary text-foreground font-black uppercase tracking-widest text-[10px]">
+                <PremiumButton onClick={() => handleOpenDialog()} className="h-11 px-6 rounded-xl shadow-lg bg-primary text-primary-foreground font-black uppercase tracking-widest text-[10px]">
                   <Plus size={18} className="mr-2" strokeWidth={3} />
                   {t('settings_pages.customers.add_customer')}
                 </PremiumButton>
@@ -638,7 +638,7 @@ export default function CustomersSettingsPage() {
 
             <DialogFooter className="p-6 sm:p-10 border-t border-border bg-muted/25 gap-4 sm:gap-6 flex-row shrink-0">
                 <PremiumButton variant="outline" onClick={() => setIsDialogOpen(false)} className="flex-1 sm:flex-none h-14 sm:h-16 px-6 sm:px-10 rounded-[1.2rem] sm:rounded-[1.5rem] border-border text-muted-foreground hover:text-foreground uppercase tracking-normal text-base sm:text-lg font-bold font-black">{t('settings_pages.customers.dialog.abort')}</PremiumButton>
-                <PremiumButton onClick={handleSave} disabled={saving} className="flex-1 sm:flex-none h-14 sm:h-16 px-8 sm:px-12 rounded-[1.5rem] sm:rounded-[2rem] gap-3 sm:gap-4 shadow-[0_20px_50px_rgba(255,30,133,0.3)] sm:min-w-[200px] text-lg sm:text-xl tracking-normal bg-primary text-foreground border-0">
+                <PremiumButton onClick={handleSave} disabled={saving} className="flex-1 sm:flex-none h-14 sm:h-16 px-8 sm:px-12 rounded-[1.5rem] sm:rounded-[2rem] gap-3 sm:gap-4 shadow-[0_20px_50px_rgba(255,30,133,0.3)] sm:min-w-[200px] text-lg sm:text-xl tracking-normal bg-primary text-primary-foreground border-0">
                     {saving ? <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin" /> : <Save className="w-5 h-5 sm:w-6 sm:h-6" />}
                     {t('settings_pages.customers.dialog.execute')}
                 </PremiumButton>
@@ -662,7 +662,7 @@ export default function CustomersSettingsPage() {
               <div className="p-6">
                 <div className="flex items-start justify-between mb-6">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-foreground font-bold group-hover:bg-primary transition-all duration-700 relative overflow-hidden shadow-lg">
+                    <div className="w-12 h-12 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-foreground font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-700 relative overflow-hidden shadow-lg">
                       <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent" />
                       <Building2 size={20} className="relative z-10" strokeWidth={2.5} />
                     </div>
@@ -677,7 +677,7 @@ export default function CustomersSettingsPage() {
                   </div>
                   <div className="opacity-0 group-hover:opacity-100 transition-all duration-700 translate-y-2 group-hover:translate-y-0 flex flex-col gap-2">
                     <button 
-                        className="h-8 w-8 flex items-center justify-center rounded-lg bg-muted/50 border border-border text-muted-foreground hover:bg-primary hover:text-foreground transition-all shadow-md"
+                        className="h-8 w-8 flex items-center justify-center rounded-lg bg-muted/50 border border-border text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-md"
                         onClick={() => handleOpenDialog(customer)}
                     >
                         <Edit size={14} />

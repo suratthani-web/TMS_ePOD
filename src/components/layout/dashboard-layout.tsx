@@ -11,6 +11,7 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
   const [isMounted, setIsMounted] = React.useState(false)
   // Tracks whether the user has explicitly toggled the sidebar this device.
   const hasManualPref = React.useRef(false)
@@ -29,6 +30,18 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     setIsMounted(true)
   }, [])
 
+  // Close mobile drawer on Escape
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [mobileMenuOpen])
+
   const handleToggle = () => {
     hasManualPref.current = true
     const newState = !sidebarCollapsed
@@ -46,45 +59,47 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="h-screen w-full bg-background text-foreground transition-colors duration-300 selection:bg-primary/30 font-sans overflow-hidden flex flex-col">
-      {/* Elite Background Infrastructure (Fixed behind everything) */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        {/* Elite Ambient Glows - BRAND BLUE/NAVY THEME.
-            Kept very faint in dark mode (and no pulse) — a stronger/animated glow
-            reads as a hazy "film" over the whole screen and drops text contrast. */}
-        <div className="absolute top-[-10%] left-[-5%] w-[60%] h-[60%] bg-primary/10 dark:bg-primary/[0.04] rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[50%] h-[50%] bg-secondary/20 dark:bg-secondary/[0.05] rounded-full blur-[100px] pointer-events-none" />
-        
-        {/* Subtle Static Noise Overlay (Hidden due to external asset failure) */}
-        {/* <div className="absolute inset-0 opacity-[0.01] dark:opacity-[0.01] pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" /> */}
-
-        {/* Elite Scanning Line (Futuristic Touch) - BRAND BLUE */}
-        <div className="absolute inset-0 opacity-[0.008] bg-[linear-gradient(to_bottom,transparent_0%,rgba(0,39,156,0.2)_50%,transparent_100%)] bg-[length:100%_12px] animate-[scan_15s_linear_infinite]" />
-
-        {/* Subtle Grid with Radial Mask */}
-        <div 
-            className="absolute inset-0 opacity-[0.05]"
-            style={{
-                backgroundImage: `linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)`,
-                backgroundSize: '120px 120px',
-                maskImage: 'radial-gradient(circle at center, black, transparent 85%)'
-            }}
-        />
-      </div>
-
       {/* Header (Top Level) */}
-      <Header sidebarCollapsed={sidebarCollapsed} />
+      <Header
+        sidebarCollapsed={sidebarCollapsed}
+        onOpenMobileMenu={() => setMobileMenuOpen(true)}
+      />
+
+      {/* Mobile Sidebar Drawer (< lg) */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-[70] lg:hidden flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="เมนูนำทาง"
+        >
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 h-full">
+            <Sidebar
+              collapsed={false}
+              onToggle={() => setMobileMenuOpen(false)}
+              onCustomerResolved={handleCustomerResolved}
+              isMobileDrawer
+            />
+          </div>
+        </div>
+      )}
 
       <div className="relative flex flex-1 h-full overflow-hidden">
-        {/* Sidebar Space Controller (This pushes the content) */}
-        <div 
-            className="h-full shrink-0 transition-all duration-500 ease-in-out relative z-30"
-            style={{ width: sidebarCollapsed ? '80px' : '240px' }}
+        {/* Desktop Sidebar Space Controller (This pushes the content) */}
+        <div
+          className="hidden lg:block h-full shrink-0 transition-all duration-500 ease-in-out relative z-30"
+          style={{ width: sidebarCollapsed ? '80px' : '240px' }}
         >
-            <Sidebar
-                collapsed={sidebarCollapsed}
-                onToggle={handleToggle}
-                onCustomerResolved={handleCustomerResolved}
-            />
+          <Sidebar
+            collapsed={sidebarCollapsed}
+            onToggle={handleToggle}
+            onCustomerResolved={handleCustomerResolved}
+          />
         </div>
 
         {/* Main Content Area (Independent Scroll) */}

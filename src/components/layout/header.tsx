@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Building2, Loader2, Users } from "lucide-react"
+import { Building2, Loader2, Menu, Users } from "lucide-react"
 import { useBranch } from "@/components/providers/branch-provider"
 import { useCustomer } from "@/components/providers/customer-provider"
 import { useLanguage } from "@/components/providers/language-provider"
@@ -23,9 +23,10 @@ import { Search } from "lucide-react"
 
 interface HeaderProps {
   sidebarCollapsed?: boolean
+  onOpenMobileMenu?: () => void
 }
 
-export function Header({ sidebarCollapsed = false }: HeaderProps) {
+export function Header({ sidebarCollapsed = false, onOpenMobileMenu }: HeaderProps) {
   const { selectedBranch, setSelectedBranch, branches, isAdmin, isPending } = useBranch()
   const { selectedCustomer, setSelectedCustomer, customers, isCustomerUser, isPending: isCustomerPending } = useCustomer()
   const { t } = useLanguage()
@@ -62,17 +63,27 @@ export function Header({ sidebarCollapsed = false }: HeaderProps) {
   return (
     <header
       className={cn(
-        "fixed top-0 right-0 h-20 z-50 flex items-center justify-between px-6 font-sans",
+        "fixed top-0 right-0 h-20 z-50 flex items-center justify-between px-3 sm:px-6 font-sans",
         "bg-background/80 backdrop-blur-3xl border-b border-border shadow-[0_10px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.3)] transition-all duration-300",
-        sidebarCollapsed ? "left-20" : "left-[240px]"
+        "left-0",
+        sidebarCollapsed ? "lg:left-20" : "lg:left-[240px]"
       )}
       style={{ transition: "left 0.5s ease-in-out" }}
     >
       {/* Global Filters */}
-      <div className="flex items-center gap-6 flex-1">
+      <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 flex-1 min-w-0">
+         <button
+           type="button"
+           onClick={onOpenMobileMenu}
+           aria-label="เปิดเมนูนำทาง"
+           className="lg:hidden p-2 rounded-xl border border-border bg-muted/50 text-foreground hover:bg-muted shrink-0"
+         >
+           <Menu size={20} />
+         </button>
+
          {/* Branch Selector (Global) - Only for Admins */}
          {isAdmin && (
-            <div className="w-56 shrink-0 relative z-[60]">
+            <div className="w-28 sm:w-44 lg:w-56 shrink-0 relative z-[60]">
                 <Select 
                     value={selectedBranch} 
                     onValueChange={setSelectedBranch}
@@ -109,7 +120,7 @@ export function Header({ sidebarCollapsed = false }: HeaderProps) {
 
          {/* Customer Selector (Global, multi-select) - For Admins and Dispatchers */}
          {!isCustomerUser && (
-            <div className="w-56 shrink-0 relative z-[60]">
+            <div className="w-28 sm:w-44 lg:w-56 shrink-0 relative z-[60]">
                 <Popover>
                     <PopoverTrigger asChild disabled={isCustomerPending}>
                         <button className="bg-muted border border-border text-foreground h-14 w-full focus:ring-1 focus:ring-primary/40 hover:bg-muted/80 transition-all rounded-2xl group flex items-center px-3 outline-none">
@@ -171,7 +182,7 @@ export function Header({ sidebarCollapsed = false }: HeaderProps) {
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 shrink-0">
         {/* Theme Toggle */}
         <ThemeToggle />
 

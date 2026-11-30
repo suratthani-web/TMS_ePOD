@@ -459,7 +459,7 @@ export function HistoryClient({
               <DropdownMenuTrigger asChild>
                 <PremiumButton 
                     variant="secondary" 
-                    className="h-11 px-5 rounded-xl bg-primary text-foreground shadow-lg text-xs font-black uppercase tracking-widest disabled:opacity-50 flex items-center gap-2"
+                    className="h-11 px-5 rounded-xl bg-primary text-primary-foreground shadow-lg text-xs font-black uppercase tracking-widest disabled:opacity-50 flex items-center gap-2"
                     disabled={!!isExporting}
                 >
                     {isExporting ? (
@@ -634,7 +634,7 @@ export function HistoryClient({
                         <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1.5fr_1.2fr_1fr_0.8fr_1fr_1fr_0.8fr] gap-4 lg:items-center px-2 lg:px-6 py-2 lg:py-4">
                             {/* Section 1: ID & Date */}
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg bg-muted/50 border border-border/5 flex items-center justify-center group-hover/row:bg-primary group-hover/row:text-foreground transition-all duration-500 shadow-lg group-hover/row:-rotate-3 shrink-0">
+                                <div className="w-10 h-10 rounded-lg bg-muted/50 border border-border/5 flex items-center justify-center group-hover/row:bg-primary group-hover/row:text-primary-foreground transition-all duration-500 shadow-lg group-hover/row:-rotate-3 shrink-0">
                                     <Package size={16} strokeWidth={2.5} />
                                 </div>
                                 <div className="min-w-0 flex-1">
@@ -705,8 +705,8 @@ export function HistoryClient({
                                 {(job.Verification_Status || (job.Job_Status === 'Verified' ? 'Verified' : job.Job_Status === 'Rejected' ? 'Rejected' : null)) ? (
                                     <Badge className={cn(
                                         "rounded-lg px-2 py-0.5 font-black text-[9px] border-none shadow-md tracking-widest uppercase shrink-0",
-                                        (job.Verification_Status === 'Verified' || job.Job_Status === 'Verified') ? "bg-primary text-foreground shadow-primary/20" :
-                                        (job.Verification_Status === 'Rejected' || job.Job_Status === 'Rejected') ? "bg-rose-500 text-foreground shadow-rose-500/20" : "bg-accent text-foreground shadow-accent/20"
+                                        (job.Verification_Status === 'Verified' || job.Job_Status === 'Verified') ? "bg-primary text-primary-foreground shadow-primary/20" :
+                                        (job.Verification_Status === 'Rejected' || job.Job_Status === 'Rejected') ? "bg-rose-500 text-white shadow-rose-500/20" : "bg-accent text-accent-foreground shadow-accent/20"
                                     )}>
                                         {(job.Verification_Status === 'Verified' || job.Job_Status === 'Verified') ? t('common.success') : (job.Verification_Status === 'Rejected' || job.Job_Status === 'Rejected') ? t('common.error') : (job.Verification_Status || job.Job_Status)}
                                     </Badge>

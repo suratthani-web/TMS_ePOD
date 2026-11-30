@@ -151,7 +151,7 @@ export default function RolesPage() {
                         <PremiumButton 
                             onClick={handleSave} 
                             disabled={saving || isSuperAdmin}
-                            className="h-16 px-12 rounded-2xl bg-primary text-foreground border-0 shadow-[0_20px_50px_rgba(255,30,133,0.3)] gap-4 text-xl tracking-widest disabled:opacity-20"
+                            className="h-16 px-12 rounded-2xl bg-primary text-primary-foreground border-0 shadow-[0_20px_50px_rgba(255,30,133,0.3)] gap-4 text-xl tracking-widest disabled:opacity-20"
                         >
                             {saving ? <Loader2 size={20} className="animate-spin" /> : <Fingerprint size={20} />}
                             {t('settings_pages.roles.commit_changes')}
@@ -178,7 +178,7 @@ export default function RolesPage() {
                                     <div className={cn(
                                         "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 shadow-xl",
                                         selectedRoleIndex === idx 
-                                        ? "bg-primary text-foreground rotate-6 scale-110" 
+                                        ? "bg-primary text-primary-foreground rotate-6 scale-110" 
                                         : "bg-muted/25 text-muted-foreground group-hover/role-btn:text-foreground group-hover/role-btn:bg-primary/20"
                                     )}>
                                         {role.Role === 'Super Admin' ? <Lock size={22} /> : <Users size={22} />}

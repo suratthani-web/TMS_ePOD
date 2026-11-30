@@ -89,7 +89,7 @@ export default function ThemeSettingsPage() {
              <div className="p-10 flex flex-col items-center text-center space-y-8 relative z-10">
                 <div className={cn(
                     "w-24 h-24 rounded-[2rem] flex items-center justify-center transition-all duration-700 shadow-2xl border-2",
-                    theme === 'light' ? "bg-primary text-foreground border-border/20 rotate-12" : "bg-muted/50 text-muted-foreground border-border"
+                    theme === 'light' ? "bg-primary text-primary-foreground border-border/20 rotate-12" : "bg-muted/50 text-muted-foreground border-border"
                 )}>
                     <Sun size={42} strokeWidth={2.5} />
                 </div>
@@ -126,7 +126,7 @@ export default function ThemeSettingsPage() {
              <div className="p-10 flex flex-col items-center text-center space-y-8 relative z-10">
                 <div className={cn(
                     "w-24 h-24 rounded-[2rem] flex items-center justify-center transition-all duration-700 shadow-2xl border-2",
-                    theme === 'dark' ? "bg-primary text-foreground border-border/20 rotate-12" : "bg-muted/50 text-muted-foreground border-border"
+                    theme === 'dark' ? "bg-primary text-primary-foreground border-border/20 rotate-12" : "bg-muted/50 text-muted-foreground border-border"
                 )}>
                     <Moon size={42} strokeWidth={2.5} />
                 </div>
@@ -163,7 +163,7 @@ export default function ThemeSettingsPage() {
              <div className="p-10 flex flex-col items-center text-center space-y-8 relative z-10">
                 <div className={cn(
                     "w-24 h-24 rounded-[2rem] flex items-center justify-center transition-all duration-700 shadow-2xl border-2",
-                    theme === 'system' ? "bg-primary text-foreground border-border/20 rotate-12" : "bg-muted/50 text-muted-foreground border-border"
+                    theme === 'system' ? "bg-primary text-primary-foreground border-border/20 rotate-12" : "bg-muted/50 text-muted-foreground border-border"
                 )}>
                     <Monitor size={42} strokeWidth={2.5} />
                 </div>

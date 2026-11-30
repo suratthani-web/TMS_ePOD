@@ -315,7 +315,7 @@ export function DtcGpsImportTab() {
                     if (e.target.files?.[0]) handleFileChange(e.target.files[0])
                   }} 
                 />
-                <span className="cursor-pointer h-12 px-8 rounded-xl bg-primary hover:bg-primary/90 text-foreground font-black text-xs uppercase tracking-widest flex items-center gap-2 shadow-lg">
+                <span className="cursor-pointer h-12 px-8 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs uppercase tracking-widest flex items-center gap-2 shadow-lg">
                   <FileSpreadsheet size={16} />
                   {loading ? 'กำลังประมวลผลไฟล์...' : 'เลือกไฟล์ Excel จากเครื่อง'}
                 </span>
@@ -438,7 +438,7 @@ export function DtcGpsImportTab() {
                   className={cn(
                     "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap",
                     subView === tab.id
-                      ? "bg-primary text-foreground shadow-md"
+                      ? "bg-primary text-primary-foreground shadow-md"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >

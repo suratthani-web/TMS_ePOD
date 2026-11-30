@@ -470,7 +470,7 @@ export default function RoutesPage() {
                     }]}
                     templateFilename="droutemind_locations_template.xlsx"
                 />
-                <PremiumButton onClick={() => handleOpenDialog()} className="h-11 px-6 rounded-xl shadow-lg bg-primary text-foreground font-black uppercase tracking-widest text-[10px]">
+                <PremiumButton onClick={() => handleOpenDialog()} className="h-11 px-6 rounded-xl shadow-lg bg-primary text-primary-foreground font-black uppercase tracking-widest text-[10px]">
                   <Plus size={18} className="mr-2" strokeWidth={3} />
                   {t('routes.enlist_route')}
                 </PremiumButton>
@@ -717,7 +717,7 @@ export default function RoutesPage() {
                   <div className="p-6">
                     <div className="flex items-start justify-between mb-6">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-muted/50 border border-border/5 flex items-center justify-center text-foreground font-bold group-hover:bg-primary transition-all duration-700 relative overflow-hidden shadow-lg">
+                        <div className="w-12 h-12 rounded-xl bg-muted/50 border border-border/5 flex items-center justify-center text-foreground font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-700 relative overflow-hidden shadow-lg">
                           <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent" />
                           <MapPin size={20} className="relative z-10" strokeWidth={2.5} />
                         </div>

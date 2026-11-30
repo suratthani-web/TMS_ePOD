@@ -208,7 +208,7 @@ export function DailySummary({ stats, driverStats, biddingCount, sosCount, fleet
             {/* Critical Alerts Card (1x1) - REPOSITIONED */}
             {!customerMode && (
                 <motion.div variants={item} className="md:col-span-1 md:row-span-1">
-                    <Card variant="default" className={`h-full border-l-4 ${sosCount > 0 ? 'border-l-rose-500 bg-rose-500/5' : 'border-l-primary'} shadow-sm`}>
+                    <Card variant="default" className={`h-full border ${sosCount > 0 ? 'border-rose-500/40 bg-rose-500/5' : 'border-border'} shadow-sm`}>
                         <CardContent className="h-full flex flex-col justify-between p-8">
                             <div className="flex items-center justify-between">
                                 <div className={`p-2 rounded-xl ${sosCount > 0 ? 'bg-rose-500/20 text-rose-500 animate-pulse' : 'bg-primary/10 text-primary'}`}>

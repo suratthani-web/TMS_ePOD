@@ -10,7 +10,6 @@ import {
   Search,
   Banknote,
   History,
-  Zap,
   ShieldCheck,
   FileSearch,
   FileText,
@@ -86,12 +85,12 @@ export default function CustomerBillingClient({ customers, initialBillingNotes }
                 <div className="p-2 bg-primary/20 rounded-xl shadow-lg">
                     <Receipt className="text-primary" size={20} />
                 </div>
-                <h2 className="text-base font-bold font-black text-primary uppercase tracking-[0.4em]">AR COMMAND CENTRE</h2>
+                <h2 className="text-base font-black text-primary uppercase tracking-wide">AR COMMAND CENTRE</h2>
             </div>
-            <h1 className="text-6xl font-black text-foreground tracking-tighter flex items-center gap-5 uppercase premium-text-gradient">
+            <h1 className="text-6xl font-black text-foreground tracking-tight flex items-center gap-5 uppercase premium-text-gradient">
                 {isCustomerMode ? t('billing_customer.title_customer') : "Verified Billing Records"}
             </h1>
-            <p className="text-muted-foreground font-bold text-xl tracking-wide opacity-80 uppercase tracking-widest leading-relaxed">
+            <p className="text-muted-foreground font-bold text-xl tracking-normal opacity-80 leading-relaxed">
               {isCustomerMode ? t('billing_customer.subtitle_customer') : "Official billing documents and history ledger"}
             </p>
         </div>
@@ -122,51 +121,51 @@ export default function CustomerBillingClient({ customers, initialBillingNotes }
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative z-10">
             {!isCustomerMode && (
             <div className="space-y-3">
-              <Label className="text-base font-bold font-black uppercase tracking-[0.3em] text-muted-foreground ml-2">{t('billing_customer.target_account')}</Label>
+              <Label className="text-base font-bold tracking-wide text-muted-foreground ml-2">{t('billing_customer.target_account')}</Label>
               <Select
                 value={selectedCustomer}
                 onValueChange={(value) => setSelectedCustomer(value === "all" ? "" : value)}
               >
-                <SelectTrigger className="w-full h-14 bg-muted/50 border-border/5 text-foreground font-black rounded-2xl px-6 uppercase tracking-widest text-lg font-bold focus:ring-primary/20 transition-all">
+                <SelectTrigger className="w-full h-14 bg-muted/50 border-border/5 text-foreground font-black rounded-2xl px-6 tracking-normal text-lg focus:ring-primary/20 transition-all">
                   <SelectValue placeholder={t('billing_customer.locate_customer')} />
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border/10 text-foreground font-black">
-                  <SelectItem value="all" className="hover:bg-primary/20 focus:bg-primary/20 uppercase tracking-widest text-base font-bold">{t('billing_customer.all_accounts')}</SelectItem>
+                  <SelectItem value="all" className="hover:bg-primary/20 focus:bg-primary/20 tracking-normal text-base font-bold">{t('billing_customer.all_accounts')}</SelectItem>
                   {customers.map(c => (
-                    <SelectItem key={c.Customer_ID} value={c.Customer_Name} className="hover:bg-primary/20 focus:bg-primary/20 uppercase tracking-widest text-base font-bold">{c.Customer_Name}</SelectItem>
+                    <SelectItem key={c.Customer_ID} value={c.Customer_Name} className="hover:bg-primary/20 focus:bg-primary/20 tracking-normal text-base font-bold">{c.Customer_Name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             )}
             <div className="space-y-3">
-              <Label className="text-base font-bold font-black uppercase tracking-[0.3em] text-muted-foreground ml-2">{t('billing_customer.mission_start')}</Label>
+              <Label className="text-base font-bold tracking-wide text-muted-foreground ml-2">{t('billing_customer.mission_start')}</Label>
               <div className="relative group">
                 <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 text-primary opacity-50 group-hover:opacity-100 transition-opacity" size={18} />
                 <Input
                     type="date"
                     value={dateFrom}
                     onChange={(e) => setDateFrom(e.target.value)}
-                    className="w-full h-14 bg-muted/50 border-border/5 text-foreground font-black rounded-2xl pl-14 pr-6 uppercase tracking-widest text-lg font-bold focus:bg-muted/80 transition-all"
+                    className="w-full h-14 bg-muted/50 border-border/5 text-foreground font-black rounded-2xl pl-14 pr-6 tracking-normal text-lg focus:bg-muted/80 transition-all"
                 />
               </div>
             </div>
             <div className="space-y-3">
-              <Label className="text-base font-bold font-black uppercase tracking-[0.3em] text-muted-foreground ml-2">{t('billing_customer.mission_end')}</Label>
+              <Label className="text-base font-bold tracking-wide text-muted-foreground ml-2">{t('billing_customer.mission_end')}</Label>
               <div className="relative group">
                 <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 text-primary opacity-50 group-hover:opacity-100 transition-opacity" size={18} />
                 <Input
                     type="date"
                     value={dateTo}
                     onChange={(e) => setDateTo(e.target.value)}
-                    className="w-full h-14 bg-muted/50 border-border/5 text-foreground font-black rounded-2xl pl-14 pr-6 uppercase tracking-widest text-lg font-bold focus:bg-muted/80 transition-all"
+                    className="w-full h-14 bg-muted/50 border-border/5 text-foreground font-black rounded-2xl pl-14 pr-6 tracking-normal text-lg focus:bg-muted/80 transition-all"
                 />
               </div>
             </div>
             <div className="flex items-end">
               <PremiumButton variant="outline" className="border-border/5 w-full h-14 rounded-2xl gap-3">
                 <Search className="w-5 h-5" /> 
-                <span className="font-black uppercase tracking-widest text-base font-bold">Filter Ledger</span>
+                <span className="font-bold tracking-wide text-base">Filter Ledger</span>
               </PremiumButton>
             </div>
           </div>
@@ -175,18 +174,18 @@ export default function CustomerBillingClient({ customers, initialBillingNotes }
       {/* Financial Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
         <div className="p-8 rounded-[3rem] border border-primary/20 backdrop-blur-3xl bg-background/40">
-            <p className="text-muted-foreground font-black text-base font-bold uppercase tracking-[0.3em] mb-2">Verified Documents</p>
-            <p className="text-4xl font-black text-foreground tracking-tighter leading-none">{filteredNotes.length}</p>
+            <p className="text-muted-foreground font-bold text-base uppercase tracking-wide mb-2">Verified Documents</p>
+            <p className="text-4xl font-black text-foreground tracking-tight leading-none">{filteredNotes.length}</p>
         </div>
         <div className="p-8 rounded-[3rem] border border-emerald-500/20 backdrop-blur-3xl bg-background/40">
-            <p className="text-muted-foreground font-black text-base font-bold uppercase tracking-[0.3em] mb-2">Total Verified Value</p>
+            <p className="text-muted-foreground font-bold text-base uppercase tracking-wide mb-2">Total Verified Value</p>
             <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold font-black text-muted-foreground mb-1">THB</span>
-                <p className="text-4xl font-black text-foreground tracking-tighter leading-none">{totalAmount.toLocaleString()}</p>
+                <span className="text-lg font-bold text-muted-foreground mb-1">THB</span>
+                <p className="text-4xl font-black text-foreground tracking-tight leading-none">{totalAmount.toLocaleString()}</p>
             </div>
         </div>
         <div className="p-8 rounded-[3rem] border border-amber-500/20 backdrop-blur-3xl bg-background/40">
-            <p className="text-muted-foreground font-black text-base font-bold uppercase tracking-[0.3em] mb-2">Status Integrity</p>
+            <p className="text-muted-foreground font-bold text-base uppercase tracking-wide mb-2">Status Integrity</p>
             <div className="flex items-center gap-2">
                 <ShieldCheck className="text-emerald-500" />
                 <span className="text-2xl font-black text-foreground uppercase tracking-tight">Financial Locked</span>
@@ -253,7 +252,7 @@ export default function CustomerBillingClient({ customers, initialBillingNotes }
                             <td colSpan={6} className="text-center py-40">
                                 <div className="flex flex-col items-center gap-6 opacity-30">
                                     <FileSearch size={64} className="text-muted-foreground" strokeWidth={1} />
-                                    <p className="text-muted-foreground font-black uppercase tracking-[0.5em] text-lg font-bold">ไม่พบใบวางบิลในสารบบ</p>
+                                    <p className="text-muted-foreground font-bold tracking-normal text-lg">ไม่พบใบวางบิลในสารบบ</p>
                                 </div>
                             </td>
                         </tr>
@@ -263,20 +262,16 @@ export default function CustomerBillingClient({ customers, initialBillingNotes }
         </div>
         
         <div className="p-10 border-t border-border/5 bg-muted/30 flex items-center justify-between">
-            <div className="flex items-center gap-6">
-                <p className="text-base font-bold font-black text-muted-foreground uppercase tracking-[0.6em]">Financial Matrix Node Registry v4.0</p>
-                <div className="h-4 w-px bg-muted/50" />
-                <div className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span className="text-base font-bold font-black text-emerald-500 uppercase tracking-widest">CERTIFIED RECORD</span>
-                </div>
+            <div className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="text-sm font-bold text-emerald-500 uppercase tracking-wide">CERTIFIED RECORD</span>
             </div>
-            <Zap size={18} className="text-primary opacity-20" />
+            <span className="text-sm font-medium text-muted-foreground">ทั้งหมด {filteredNotes.length} รายการ</span>
         </div>
       </div>
       
       <div className="mt-20 text-center mb-24">
-        <div className="inline-flex items-center gap-4 px-8 py-3 glass-panel rounded-full text-base font-bold font-black text-muted-foreground uppercase tracking-[0.6em] opacity-40 hover:opacity-100 transition-opacity">
+        <div className="inline-flex items-center gap-4 px-8 py-3 glass-panel rounded-full text-sm font-bold text-muted-foreground uppercase tracking-wide opacity-60 hover:opacity-100 transition-opacity">
             <ShieldCheck size={14} className="text-primary" /> DRouteMind Ledger Engine • Certified Financial Accuracy
         </div>
       </div>

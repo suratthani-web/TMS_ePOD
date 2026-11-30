@@ -141,10 +141,10 @@ export function FuelClient({
                   <Fuel size={26} strokeWidth={2.5} />
                </div>
                <div>
-                  <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-widest uppercase leading-none mb-1 italic premium-text-gradient">
+                  <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-normal leading-none mb-1 premium-text-gradient">
                     ระบบบันทึกและวิเคราะห์น้ำมัน
                   </h1>
-                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] opacity-80 italic">
+                  <p className="text-[10px] font-black text-primary uppercase tracking-wider opacity-80">
                     Fuel & Energy Intelligence Platform
                   </p>
                </div>
@@ -155,7 +155,7 @@ export function FuelClient({
                 drivers={drivers}
                 vehicles={vehicleOptions}
                 trigger={
-                    <PremiumButton className="h-11 px-8 rounded-xl shadow-lg gap-2 bg-primary hover:bg-primary/90 text-foreground font-black text-xs uppercase tracking-widest italic">
+                    <PremiumButton className="h-11 px-8 rounded-xl shadow-lg gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs tracking-normal">
                         <Plus size={18} strokeWidth={3} />
                         บันทึกเติมน้ำมัน
                     </PremiumButton>
@@ -172,7 +172,7 @@ export function FuelClient({
           className={cn(
             "flex-1 flex items-center justify-center gap-2.5 py-3 px-6 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
             activeMainTab === 'tms_core'
-              ? "bg-primary text-foreground shadow-lg scale-[1.02]"
+              ? "bg-primary text-primary-foreground shadow-lg scale-[1.02]"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
           )}
         >
@@ -184,7 +184,7 @@ export function FuelClient({
           className={cn(
             "flex-1 flex items-center justify-center gap-2.5 py-3 px-6 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
             activeMainTab === 'dtc_import'
-              ? "bg-primary text-foreground shadow-lg scale-[1.02]"
+              ? "bg-primary text-primary-foreground shadow-lg scale-[1.02]"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
           )}
         >
@@ -313,7 +313,7 @@ export function FuelClient({
                             setVehicleFilterOpen(false)
                             applyVehicleFilter(tempSelectedPlates)
                           }}
-                          className="px-4 py-1.5 rounded-lg text-xs font-black bg-primary text-foreground"
+                          className="px-4 py-1.5 rounded-lg text-xs font-black bg-primary text-primary-foreground"
                         >
                           ยืนยัน
                         </PremiumButton>
@@ -380,7 +380,7 @@ export function FuelClient({
                 className={cn(
                   "flex items-center gap-2 py-2 px-5 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
                   coreSection === 'analytics'
-                    ? "bg-primary text-foreground shadow-md"
+                    ? "bg-primary text-primary-foreground shadow-md"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -392,7 +392,7 @@ export function FuelClient({
                 className={cn(
                   "flex items-center gap-2 py-2 px-5 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
                   coreSection === 'logs'
-                    ? "bg-primary text-foreground shadow-md"
+                    ? "bg-primary text-primary-foreground shadow-md"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -418,10 +418,10 @@ export function FuelClient({
                         <Hash size={18} />
                     </div>
                     <div>
-                        <h2 className="text-xl font-black text-foreground tracking-widest uppercase italic leading-none mb-1">
+                        <h2 className="text-xl font-black text-foreground tracking-normal leading-none mb-1">
                           ประวัติการเติมน้ำมันละเอียด
                         </h2>
-                        <p className="text-primary text-[10px] font-black uppercase tracking-[0.4em] opacity-60">
+                        <p className="text-primary text-[10px] font-black uppercase tracking-wider opacity-60">
                           Verified OCR & Manual Fuel Entries
                         </p>
                     </div>
@@ -453,11 +453,11 @@ export function FuelClient({
                 {logs.length === 0 ? (
                     <div className="p-24 text-center space-y-4">
                         <Droplets className="w-16 h-16 text-foreground/5 mx-auto animate-pulse" />
-                        <p className="text-muted-foreground font-black uppercase tracking-[0.4em] text-sm font-bold">{t('common.no_data')}</p>
+                        <p className="text-muted-foreground font-black uppercase tracking-wider text-sm font-bold">{t('common.no_data')}</p>
                     </div>
                 ) : (
                     <table className="w-full border-collapse text-xs">
-                      <thead className="text-[10px] font-black uppercase bg-muted/60 text-muted-foreground border-b border-border tracking-[0.2em] italic">
+                      <thead className="text-[10px] font-black uppercase bg-muted/60 text-muted-foreground border-b border-border tracking-wider">
                         <tr>
                           <th className="text-left px-5 py-4">วัน-เวลาที่เติม</th>
                           <th className="text-left px-4 py-4">ทะเบียนรถ / คนขับ</th>

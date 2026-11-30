@@ -5,7 +5,7 @@
 body[style*="pointer-events: none"] {
   pointer-events: auto !important;
 }
-[data-radix-focus-guard], [role="presentation"]:empty {
+[role="presentation"]:empty {
   display: none !important;
 }
 /* END FIX */
