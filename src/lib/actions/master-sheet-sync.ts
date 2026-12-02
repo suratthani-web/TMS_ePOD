@@ -22,16 +22,21 @@ async function ensureSheetMap(forceRefresh = false): Promise<void> {
   }
 }
 
-// First mapping whose (comma-separated) keywords appear in the job's id/name.
+// First mapping whose (comma-separated) keywords match the job's id/name.
+// Purely numeric keywords require an exact Customer_ID match (with or without
+// the "CUST-" prefix) so they never collide with substrings inside random IDs.
 function matchSheetMap(job: { Customer_ID?: unknown; Customer_Name?: unknown }): SheetMapEntry | null {
-  const idStr = String(job.Customer_ID || '').toLowerCase()
+  const idStr = String(job.Customer_ID || '').trim().toLowerCase()
+  const strippedId = idStr.replace(/^cust-?/i, '')
   const nameStr = String(job.Customer_Name || '').toLowerCase()
   for (const m of sheetMapCache) {
     let kws = m.keywords.split(',').map(k => k.trim().toLowerCase()).filter(Boolean)
     if (kws.length === 0 && m.label.trim()) {
       kws = [m.label.trim().toLowerCase()]
     }
-    if (kws.some(k => idStr.includes(k) || nameStr.includes(k))) return m
+    if (kws.some(k => (/^\d+$/.test(k) ? idStr === k || strippedId === k : idStr.includes(k) || nameStr.includes(k)))) {
+      return m
+    }
   }
   return null
 }
@@ -256,6 +261,16 @@ async function readLedgerState(
       jobIds.add(jobId)
       continue
     }
+    // Multi-drop child rows intentionally leave Job_ID and origin/vehicle/pricing
+    // blank and must not be counted as legacy main rows.
+    const hasMainRowSignal = [
+      valueAt(row, 'ต้นทางลูกค้า'),
+      valueAt(row, 'ทะเบียนรถร่วม'),
+      valueAt(row, 'ประเภทรถลูกค้า'),
+      valueAt(row, 'ราคาลูกค้า'),
+      valueAt(row, 'ราคารถร่วม'),
+    ].some(v => String(v ?? '').trim() !== '')
+    if (!hasMainRowSignal) continue
     const date = normalizeSheetDate(row[dateIndex])
     if (date) {
       legacyRowsByDate.set(date, (legacyRowsByDate.get(date) || 0) + 1)
@@ -372,7 +387,7 @@ function resolveCustId(job: any): number | string {
     if (idStr.includes('แบมบิโน่') || idStr.includes('bambino') || nameStr.includes('แบมบิโน่') || nameStr.includes('bambino')) return 77
     if (idStr.includes('ยังค์มีดี') || idStr.includes('youngmede') || nameStr.includes('ยังค์มีดี') || nameStr.includes('youngmede')) return 109
     if (idStr.includes('อินไลน์') || idStr.includes('inline') || nameStr.includes('อินไลน์') || nameStr.includes('inline')) return 60
-    if (idStr.includes('คิวพลัส') || idStr.includes('qplus') || nameStr.includes('คิวพลัส') || nameStr.includes('qplus')) return 55
+    if (idStr.includes('คิวพลัส') || idStr.includes('qplus') || nameStr.includes('คิวพลัส') || nameStr.includes('qplus')) return 53
     if (idStr.includes('เอ็ม โกลบอล') || idStr.includes('m global') || idStr.includes('ซอร์สซิ่ง') || nameStr.includes('เอ็ม โกลบอล') || nameStr.includes('m global') || nameStr.includes('ซอร์สซิ่ง')) return 127
     if (idStr.includes('siam') || idStr.includes('สยามรุ่งเรือง') || nameStr.includes('siam') || nameStr.includes('สยามรุ่งเรือง')) return 20
     if (idStr.includes('pcg') || nameStr.includes('pcg')) return 125
