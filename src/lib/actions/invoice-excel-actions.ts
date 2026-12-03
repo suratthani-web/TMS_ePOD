@@ -10,6 +10,17 @@ import {
     INVOICE_TEMPLATE_LUMP_SUM_BASE64, 
     INVOICE_TEMPLATE_PER_UNIT_BASE64 
 } from '../templates/invoice_template_base64'
+import type { InvoiceTemplateKey } from '@/lib/templates/invoice-templates'
+import type { InvoiceBuilderInput } from '@/lib/templates/invoice-builders/types'
+import { buildFoodInnovaInvoiceWorkbook } from '@/lib/templates/invoice-builders/food-innova'
+import { buildKccpInvoiceWorkbook } from '@/lib/templates/invoice-builders/kccp'
+
+const CUSTOM_WORKBOOK_BUILDERS: Partial<
+    Record<InvoiceTemplateKey, (input: InvoiceBuilderInput) => Promise<ExcelJS.Workbook>>
+> = {
+    food_innova: buildFoodInnovaInvoiceWorkbook,
+    kccp: buildKccpInvoiceWorkbook,
+}
 
 // 4. Localization: Map for English keys to Thai labels
 const EXPENSE_MAP: Record<string, string> = {
@@ -87,8 +98,28 @@ export async function exportInvoiceExcel(invoiceId: string) {
         })
 
         const customerId = finalDoc.Customer_ID || jobs[0].Customer_ID
-        const { data: customer } = await supabase.from('Master_Customers').select('Price_Per_Unit').eq('Customer_ID', customerId).maybeSingle()
-        const customerUnitPrice = customer?.Price_Per_Unit || 0
+        let customer: Record<string, unknown> | null = null
+        if (customerId) {
+            const { data: custWithTemplate, error: custErr } = await supabase
+                .from('Master_Customers')
+                .select('Price_Per_Unit, Invoice_Template, Customer_Name, Address, Tax_ID, Phone')
+                .eq('Customer_ID', customerId)
+                .maybeSingle()
+
+            if (custErr && /Invoice_Template/i.test(custErr.message || '')) {
+                const { data: custFallback } = await supabase
+                    .from('Master_Customers')
+                    .select('Price_Per_Unit, Customer_Name, Address, Tax_ID, Phone')
+                    .eq('Customer_ID', customerId)
+                    .maybeSingle()
+                customer = (custFallback as Record<string, unknown> | null) ?? null
+            } else {
+                customer = (custWithTemplate as Record<string, unknown> | null) ?? null
+            }
+        }
+        const customerUnitPrice = Number(customer?.Price_Per_Unit || 0)
+        const rawTemplate = typeof customer?.Invoice_Template === 'string' ? customer.Invoice_Template.trim() : ''
+        const templateKey = (rawTemplate || 'auto') as InvoiceTemplateKey
 
         const accountingProfile = await getSystemSetting('accounting_profile', {
             company_name_th: "บริษัท ดีดีเซอร์วิสแอนด์ทรานสปอร์ต จำกัด",
@@ -96,9 +127,32 @@ export async function exportInvoiceExcel(invoiceId: string) {
             tax_id: "0745559001353 (สำนักงานใหญ่)"
         })
 
-        // 1.5 Determine Template Type
-        // If any job has Price_Per_Unit > 0, we use PER_UNIT template
-        const isPerUnit = jobs.some(j => Number(j.Price_Per_Unit) > 0 || Number(customerUnitPrice) > 0)
+        // 1.4 Check Template Registry for custom per-customer Excel builders
+        const customBuilder = CUSTOM_WORKBOOK_BUILDERS[templateKey]
+        if (customBuilder) {
+            const workbook = await customBuilder({
+                invoiceId,
+                finalDoc: finalDoc as Record<string, unknown>,
+                customer,
+                jobs,
+                accountingProfile,
+            })
+            const buffer = await workbook.xlsx.writeBuffer()
+            return {
+                success: true,
+                data: Buffer.from(buffer).toString('base64'),
+                fileName: `Invoice_${invoiceId}.xlsx`,
+            }
+        }
+
+        // 1.5 Determine Standard Template Type
+        // Respect explicit 'per_unit' / 'lump_sum' override, otherwise auto-detect
+        const isPerUnit =
+            templateKey === 'per_unit'
+                ? true
+                : templateKey === 'lump_sum'
+                    ? false
+                    : jobs.some(j => Number(j.Price_Per_Unit) > 0 || Number(customerUnitPrice) > 0)
         const templateBase64 = isPerUnit ? INVOICE_TEMPLATE_PER_UNIT_BASE64 : INVOICE_TEMPLATE_LUMP_SUM_BASE64
 
         // 2. Load Template (Vercel Fix: Embedded Base64)

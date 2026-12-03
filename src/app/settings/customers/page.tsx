@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/select"
 import { useBranch } from "@/components/providers/branch-provider"
 import { isAdmin } from "@/lib/permissions"
+import { INVOICE_TEMPLATE_OPTIONS } from "@/lib/templates/invoice-templates"
 
 interface ExecutiveKPIs {
   revenue: { current: number; previous: number; growth: number; target: number; attainment: number; };
@@ -88,6 +89,7 @@ export default function CustomersSettingsPage() {
     Line_User_ID: "",
     Credit_Term: undefined,
     Price_Per_Unit: undefined,
+    Invoice_Template: "auto",
   })
   const [saving, setSaving] = useState(false)
 
@@ -156,6 +158,7 @@ export default function CustomersSettingsPage() {
         Line_User_ID: "",
         Credit_Term: 30,
         Price_Per_Unit: 0,
+        Invoice_Template: "auto",
       })
     }
     setIsDialogOpen(true)
@@ -620,6 +623,30 @@ export default function CustomersSettingsPage() {
                               className="bg-transparent border-none text-foreground font-black rounded-xl h-14 px-8 flex-1 focus:bg-emerald-500/10 tracking-normal"
                           />
                       </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <Label
+                      htmlFor="Invoice_Template"
+                      className="text-base font-bold font-black uppercase tracking-[0.1em] text-primary ml-2 flex items-center gap-3"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                      แม่แบบใบแจ้งหนี้ Excel
+                    </Label>
+                    <div className="glass-panel p-1 rounded-2xl border-primary/20 bg-primary/5">
+                      <select
+                        id="Invoice_Template"
+                        value={formData.Invoice_Template || "auto"}
+                        onChange={(e) => updateForm("Invoice_Template", e.target.value)}
+                        className="w-full bg-transparent border-none text-foreground font-black rounded-xl h-14 px-6 focus:outline-none focus:bg-primary/10 tracking-normal cursor-pointer"
+                      >
+                        {INVOICE_TEMPLATE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value} className="bg-background text-foreground">
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </TabsContent>

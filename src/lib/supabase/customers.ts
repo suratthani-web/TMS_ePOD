@@ -26,6 +26,7 @@ export type Customer = {
   // แสดงตำแหน่งรถ (แผนที่ live) บนหน้าแดชบอร์ดลูกค้าไหม — ปิดสำหรับลูกค้าที่ใช้รถสังกัด
   // ซึ่งพิกัดค้างอยู่ที่เดิม (default = แสดง)
   Show_Live_Tracking?: boolean | null
+  Invoice_Template?: string | null
 }
 
 // อ่านค่า flag แสดงตำแหน่งรถของลูกค้ารายเดียว (server-to-server). default = true
@@ -144,9 +145,7 @@ export async function createCustomer(customerData: Partial<Customer>) {
     // Get User Branch
     const branchId = await getUserBranchId()
 
-    const { data, error } = await supabase
-      .from('Master_Customers')
-      .insert({
+    const insertPayload = {
         Customer_ID: customerId,
         Customer_Name: customerData.Customer_Name,
         Contact_Person: customerData.Contact_Person,
@@ -165,10 +164,26 @@ export async function createCustomer(customerData: Partial<Customer>) {
         Require_Scan: customerData.Require_Scan || false,
         // Separate pickup/delivery scan mandates; fall back to the legacy flag.
         Require_Scan_Pickup: customerData.Require_Scan_Pickup ?? customerData.Require_Scan ?? false,
-        Require_Scan_Delivery: customerData.Require_Scan_Delivery ?? customerData.Require_Scan ?? false
-      })
+        Require_Scan_Delivery: customerData.Require_Scan_Delivery ?? customerData.Require_Scan ?? false,
+        Invoice_Template: customerData.Invoice_Template || 'auto',
+    }
+
+    let { data, error } = await supabase
+      .from('Master_Customers')
+      .insert(insertPayload)
       .select()
       .single()
+
+    if (error && /Invoice_Template/i.test(error.message || '')) {
+      const { Invoice_Template: _ignored, ...fallbackPayload } = insertPayload
+      const retry = await supabase
+        .from('Master_Customers')
+        .insert(fallbackPayload)
+        .select()
+        .single()
+      data = retry.data
+      error = retry.error
+    }
     
     if (error) {
       return { success: false, error }
@@ -186,12 +201,31 @@ export async function updateCustomer(id: string, customerData: Partial<Customer>
     const isAdminUser = await isAdmin()
     const supabase = (isSuper || isAdminUser) ? await createAdminClient() : await createClient()
 
-    const { data, error } = await supabase
+    const updatePayload: Partial<Customer> = {
+      ...customerData,
+      ...(customerData.Invoice_Template !== undefined
+        ? { Invoice_Template: customerData.Invoice_Template || 'auto' }
+        : {}),
+    }
+
+    let { data, error } = await supabase
       .from('Master_Customers')
-      .update(customerData)
+      .update(updatePayload)
       .eq('Customer_ID', id)
       .select()
       .single()
+
+    if (error && /Invoice_Template/i.test(error.message || '')) {
+      const { Invoice_Template: _ignored, ...fallbackPayload } = updatePayload
+      const retry = await supabase
+        .from('Master_Customers')
+        .update(fallbackPayload)
+        .eq('Customer_ID', id)
+        .select()
+        .single()
+      data = retry.data
+      error = retry.error
+    }
     
     if (error) {
       return { success: false, error }
