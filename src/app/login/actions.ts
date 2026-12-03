@@ -162,8 +162,13 @@ export async function login(prevState: LoginFormState | undefined, formData: For
           })
 
           if (!isSuperAdmin) {
-            // Send Push Notification to Super Admins
-            notifyAdminIPPending(users.Username, ip).catch(err => console.error('[PUSH] Failed to notify admins:', err))
+            // Await push + LINE notification so Vercel Serverless doesn't terminate
+            // the function before LINE Bot 1 / Bot 2 failover finishes.
+            try {
+              await notifyAdminIPPending(users.Username, ip)
+            } catch (err) {
+              console.error('[PUSH] Failed to notify admins:', err)
+            }
             return { error: 'IP_PENDING' }
           }
         }

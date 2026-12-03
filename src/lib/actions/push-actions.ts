@@ -1021,50 +1021,61 @@ export async function notifyAdminIPPending(username: string, ip: string) {
 
     if (!profiles || profiles.length === 0) return { success: false }
 
-    // 2. Fetch all admin subscriptions for Web Push
-    const { data: subs } = await supabase
-        .from('Push_Subscriptions')
-        .select('*')
-        .not('User_ID', 'is', null)
+    // 2. Run Web Push and LINE Push in parallel so slow Web Push endpoints never
+    // delay or starve the LINE IP approval alert (and Bot 1 -> Bot 2 failover).
+    const webPushTask = (async () => {
+        const { data: subs } = await supabase
+            .from('Push_Subscriptions')
+            .select('*')
+            .not('User_ID', 'is', null)
 
-    if (subs && subs.length > 0) {
-        // 3. Filter subscriptions for Super Admins (Web Push)
+        if (!subs || subs.length === 0) return
+
         const recipients = subs.filter((sub: PushSubscriptionRow) => {
             return profiles.some((p: {Username: string, User_ID: string, Role: string}) => p.Username === sub.User_ID || (p.User_ID && p.User_ID === sub.User_ID))
         })
 
-        if (recipients.length > 0) {
-            console.log(`[PUSH] Sending IP pending alert to ${recipients.length} Super Admin(s)`)
-            await Promise.allSettled(
-                recipients.map(async (sub: PushSubscriptionRow) => {
-                    const result = await sendWebPush(sub, {
-                        title: '🛡️ มีรายการรออนุมัติ IP ใหม่',
-                        body: `ผู้ใช้: ${username} | IP: ${ip}`,
-                        url: '/settings/security',
-                        type: 'system',
-                        tag: `ip_pending_${username}`
-                    })
-                    // Clean up expired subscriptions
-                    if (!result.success && (result.statusCode === 404 || result.statusCode === 410)) {
-                        await supabase.from('Push_Subscriptions').delete().eq('Endpoint', sub.Endpoint)
-                    }
-                })
-            )
-        }
-    }
+        if (recipients.length === 0) return
 
-    // 4. Send LINE notifications to Super Admins with bound Line_User_ID
-    try {
+        console.log(`[PUSH] Sending IP pending alert to ${recipients.length} Super Admin(s)`)
+        await Promise.allSettled(
+            recipients.map(async (sub: PushSubscriptionRow) => {
+                const result = await sendWebPush(sub, {
+                    title: '🛡️ มีรายการรออนุมัติ IP ใหม่',
+                    body: `ผู้ใช้: ${username} | IP: ${ip}`,
+                    url: '/settings/security',
+                    type: 'system',
+                    tag: `ip_pending_${username}`
+                })
+                // Clean up expired subscriptions
+                if (!result.success && (result.statusCode === 404 || result.statusCode === 410)) {
+                    await supabase.from('Push_Subscriptions').delete().eq('Endpoint', sub.Endpoint)
+                }
+            })
+        )
+    })()
+
+    const linePushTask = (async () => {
         const lineAdmins = profiles.filter(p => p.Line_User_ID || p.Line_User_ID_2)
-        if (lineAdmins.length > 0) {
-            const { pushIPApprovalToAdmin } = await import('@/lib/integrations/line')
-            await Promise.all(
-                lineAdmins.map(admin => pushIPApprovalToAdmin(admin, username, ip))
-            )
+        if (lineAdmins.length === 0) {
+            console.warn('[LINE Push IP Approval] No Super Admin has Line_User_ID or Line_User_ID_2 bound')
+            return
         }
-    } catch (lineErr) {
-        console.error('[LINE Push IP Approval Error]', lineErr)
-    }
+        const { pushIPApprovalToAdmin } = await import('@/lib/integrations/line')
+        await Promise.allSettled(
+            lineAdmins.map(async (admin) => {
+                const res = await pushIPApprovalToAdmin(admin, username, ip)
+                if (!res.success) {
+                    console.error(`[LINE Push IP Approval] Failed for ${admin.Username}:`, res.error)
+                } else {
+                    console.log(`[LINE Push IP Approval] Sent to ${admin.Username} for ${username} (${ip})`)
+                }
+                return res
+            })
+        )
+    })()
+
+    await Promise.allSettled([webPushTask, linePushTask])
 
     return { success: true }
 }
