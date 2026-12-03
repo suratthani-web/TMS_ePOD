@@ -1016,7 +1016,7 @@ export async function notifyAdminIPPending(username: string, ip: string) {
     // 1. Fetch Super Admin profiles (selecting Line_User_ID)
     const { data: profiles } = await supabase
         .from('Master_Users')
-        .select('Username, User_ID, Role, Line_User_ID')
+        .select('Username, User_ID, Role, Line_User_ID, Line_User_ID_2')
         .eq('Role', 'Super Admin')
 
     if (!profiles || profiles.length === 0) return { success: false }
@@ -1055,16 +1055,11 @@ export async function notifyAdminIPPending(username: string, ip: string) {
 
     // 4. Send LINE notifications to Super Admins with bound Line_User_ID
     try {
-        const lineAdmins = profiles.filter(p => p.Line_User_ID)
+        const lineAdmins = profiles.filter(p => p.Line_User_ID || p.Line_User_ID_2)
         if (lineAdmins.length > 0) {
-            const { pushIPApprovalToUser } = await import('@/lib/integrations/line')
+            const { pushIPApprovalToAdmin } = await import('@/lib/integrations/line')
             await Promise.all(
-                lineAdmins.map(admin => {
-                    if (admin.Line_User_ID) {
-                        return pushIPApprovalToUser(admin.Line_User_ID, username, ip)
-                    }
-                    return Promise.resolve()
-                })
+                lineAdmins.map(admin => pushIPApprovalToAdmin(admin, username, ip))
             )
         }
     } catch (lineErr) {

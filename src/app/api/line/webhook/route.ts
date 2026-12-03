@@ -489,9 +489,9 @@ export async function POST(req: NextRequest) {
         const getMessageContent = (messageId: string) => _getMessageContent(messageId, botIndex)
         const pushToUser = (to: string, text: string) => _pushToUser(to, text, botIndex)
 
-        // Customers link a DIFFERENT LINE user id per bot, stored in separate
-        // columns. Identity lookups and BIND for customers must use the column
-        // that matches the receiving bot. (Drivers/admins only ever use bot 1.)
+        // Admins, customers, drivers, and subcontractors can link BOTH bots: each
+        // Official Account issues a different userId, stored in separate columns.
+        // Identity lookups and BIND must use the column matching the receiving bot.
         const custLineIdField: 'Line_User_ID' | 'Line_User_ID_2' = botIndex === 2 ? 'Line_User_ID_2' : 'Line_User_ID'
 
         const body = JSON.parse(bodyText)
@@ -512,14 +512,48 @@ export async function POST(req: NextRequest) {
             // Customers bind at the group level, so keep that lookup on targetId.
             const personId = userId || targetId
             const inGroup = !!groupId
+            const lookupDriver = async () => {
+                if (botIndex === 2) {
+                    const r2 = await supabase.from('Master_Drivers').select('Driver_ID, Driver_Name, Vehicle_Plate, Branch_ID').eq('Line_User_ID_2', personId).limit(1)
+                    if (!r2.error && r2.data?.length) return r2
+                }
+                return supabase.from('Master_Drivers').select('Driver_ID, Driver_Name, Vehicle_Plate, Branch_ID').eq('Line_User_ID', personId).limit(1)
+            }
+            const lookupSub = async () => {
+                if (botIndex === 2) {
+                    const r2 = await supabase.from('Master_Subcontractors').select('Sub_ID, Sub_Name, Branch_ID').eq('Line_User_ID_2', personId).limit(1)
+                    if (!r2.error && r2.data?.length) return r2
+                }
+                return supabase.from('Master_Subcontractors').select('Sub_ID, Sub_Name, Branch_ID').eq('Line_User_ID', personId).limit(1)
+            }
             const [custRes, drivRes, userRes, subRes] = await Promise.all([
                 supabase.from('Master_Customers').select('Customer_ID, Customer_Name').eq(custLineIdField, targetId).limit(1),
-                supabase.from('Master_Drivers').select('Driver_ID, Driver_Name, Vehicle_Plate, Branch_ID').eq('Line_User_ID', personId).limit(1),
-                supabase.from('Master_Users').select('Username, Name, Role, Role_ID, Branch_ID').eq('Line_User_ID', personId).limit(1),
-                supabase.from('Master_Subcontractors').select('Sub_ID, Sub_Name, Branch_ID').eq('Line_User_ID', personId).limit(1),
+                lookupDriver(),
+                supabase.from('Master_Users').select('Username, Name, Role, Role_ID, Branch_ID').eq(custLineIdField, personId).limit(1),
+                lookupSub(),
             ])
 
-            const boundCustomer = custRes.data?.[0] || null
+            let boundCustomer = custRes.data?.[0] || null
+            if (!boundCustomer) {
+                try {
+                    const { data: contactRow } = await supabase
+                        .from('Customer_Line_Contacts')
+                        .select('Customer_ID')
+                        .eq('Line_Target_ID', targetId)
+                        .eq('Bot_Index', botIndex)
+                        .neq('Active', false)
+                        .limit(1)
+                        .maybeSingle()
+                    if (contactRow?.Customer_ID) {
+                        const { data: custFromContact } = await supabase
+                            .from('Master_Customers')
+                            .select('Customer_ID, Customer_Name')
+                            .eq('Customer_ID', contactRow.Customer_ID)
+                            .maybeSingle()
+                        if (custFromContact) boundCustomer = custFromContact
+                    }
+                } catch { /* Customer_Line_Contacts optional */ }
+            }
             const boundDriver = drivRes.data?.[0] || null
             const resolvedAdmin = userRes.data?.[0] || null
             const boundSub = subRes.data?.[0] || null   // เจ้าของสังกัด
@@ -1068,11 +1102,22 @@ export async function POST(req: NextRequest) {
                     if (driver) {
                         // Enforce unique binding: clear this targetId from other records first
                         await Promise.all([
-                            supabase.from('Master_Customers').update({ Line_User_ID: null }).eq('Line_User_ID', targetId),
-                            supabase.from('Master_Drivers').update({ Line_User_ID: null }).eq('Line_User_ID', targetId),
-                            supabase.from('Master_Users').update({ Line_User_ID: null }).eq('Line_User_ID', targetId),
+                            supabase.from('Master_Customers').update({ [custLineIdField]: null }).eq(custLineIdField, targetId),
+                            supabase.from('Master_Users').update({ [custLineIdField]: null }).eq(custLineIdField, targetId),
                         ])
-                        await supabase.from('Master_Drivers').update({ Line_User_ID: targetId }).eq('Driver_ID', driver.Driver_ID)
+                        if (botIndex === 2) {
+                            const clearRes = await supabase.from('Master_Drivers').update({ Line_User_ID_2: null }).eq('Line_User_ID_2', targetId)
+                            const updateRes = clearRes.error
+                                ? { error: clearRes.error }
+                                : await supabase.from('Master_Drivers').update({ Line_User_ID_2: targetId }).eq('Driver_ID', driver.Driver_ID)
+                            if (updateRes.error) {
+                                await supabase.from('Master_Drivers').update({ Line_User_ID: null }).eq('Line_User_ID', targetId)
+                                await supabase.from('Master_Drivers').update({ Line_User_ID: targetId }).eq('Driver_ID', driver.Driver_ID)
+                            }
+                        } else {
+                            await supabase.from('Master_Drivers').update({ Line_User_ID: null }).eq('Line_User_ID', targetId)
+                            await supabase.from('Master_Drivers').update({ Line_User_ID: targetId }).eq('Driver_ID', driver.Driver_ID)
+                        }
                         await replyToUser(replyToken, `✅ ${groupId ? 'ไลน์กลุ่มนี้' : 'คุณ ' + driver.Driver_Name + ' (คนขับ)'} ผูกบัญชีสำเร็จแล้วครับ!\nพิมพ์ "งาน" เพื่อดูงานของคุณ`)
                         continue
                     }
@@ -1083,8 +1128,19 @@ export async function POST(req: NextRequest) {
                         .eq('Sub_ID', id.trim())
                         .maybeSingle()
                     if (subMatch && subMatch.Password && String(subMatch.Password) === String(phone)) {
-                        await supabase.from('Master_Subcontractors').update({ Line_User_ID: null }).eq('Line_User_ID', personId)
-                        await supabase.from('Master_Subcontractors').update({ Line_User_ID: personId }).eq('Sub_ID', subMatch.Sub_ID)
+                        if (botIndex === 2) {
+                            const clearRes = await supabase.from('Master_Subcontractors').update({ Line_User_ID_2: null }).eq('Line_User_ID_2', personId)
+                            const updateRes = clearRes.error
+                                ? { error: clearRes.error }
+                                : await supabase.from('Master_Subcontractors').update({ Line_User_ID_2: personId }).eq('Sub_ID', subMatch.Sub_ID)
+                            if (updateRes.error) {
+                                await supabase.from('Master_Subcontractors').update({ Line_User_ID: null }).eq('Line_User_ID', personId)
+                                await supabase.from('Master_Subcontractors').update({ Line_User_ID: personId }).eq('Sub_ID', subMatch.Sub_ID)
+                            }
+                        } else {
+                            await supabase.from('Master_Subcontractors').update({ Line_User_ID: null }).eq('Line_User_ID', personId)
+                            await supabase.from('Master_Subcontractors').update({ Line_User_ID: personId }).eq('Sub_ID', subMatch.Sub_ID)
+                        }
                         await replyToUser(replyToken, `✅ ผูกบัญชีสังกัด "${subMatch.Sub_Name}" สำเร็จ!\nพิมพ์ "สรุปจ่าย" เพื่อดูใบสรุปจ่ายของคนขับในสังกัดครับ 🎉`)
                         continue
                     }
@@ -1104,9 +1160,18 @@ export async function POST(req: NextRequest) {
                         // store it in the column for the bot that sent this BIND
                         // (Line_User_ID for bot 1, Line_User_ID_2 for bot 2).
                         // Enforce unique binding: clear this targetId from other records first.
+                        const clearDriverForBot = async () => {
+                            try {
+                                if (botIndex === 2) {
+                                    await supabase.from('Master_Drivers').update({ Line_User_ID_2: null }).eq('Line_User_ID_2', targetId)
+                                } else {
+                                    await supabase.from('Master_Drivers').update({ Line_User_ID: null }).eq('Line_User_ID', targetId)
+                                }
+                            } catch { /* Line_User_ID_2 may not exist yet */ }
+                        }
                         await Promise.all([
                             supabase.from('Master_Customers').update({ [custLineIdField]: null }).eq(custLineIdField, targetId),
-                            supabase.from('Master_Drivers').update({ Line_User_ID: null }).eq('Line_User_ID', targetId),
+                            clearDriverForBot(),
                             supabase.from('Master_Users').update({ [custLineIdField]: null }).eq(custLineIdField, targetId),
                         ])
                         await supabase.from('Master_Users').update({ [custLineIdField]: targetId }).eq('Username', adminUser.Username)
@@ -2401,15 +2466,18 @@ export async function POST(req: NextRequest) {
                                                 }
                                             } catch {}
 
-                                            // 2. Try Master_Users as fallback (e.g. 'uni') — primary bot only
+                                            // 2. Try Master_Users as fallback (e.g. 'uni')
                                             if (!custTarget) {
                                                 try {
                                                     const { data: userCust } = await supabase.from('Master_Users')
-                                                        .select('Line_User_ID')
+                                                        .select('Line_User_ID, Line_User_ID_2')
                                                         .ilike('Username', jobWithCust.Customer_ID)
                                                         .maybeSingle()
-                                                    if (userCust?.Line_User_ID) {
-                                                        custTarget = { Line_User_ID: userCust.Line_User_ID }
+                                                    if (userCust && (userCust.Line_User_ID || userCust.Line_User_ID_2)) {
+                                                        custTarget = {
+                                                            Line_User_ID: userCust.Line_User_ID,
+                                                            Line_User_ID_2: userCust.Line_User_ID_2,
+                                                        }
                                                     }
                                                 } catch {}
                                             }

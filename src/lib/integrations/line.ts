@@ -348,12 +348,17 @@ export async function pushToContacts(
 }
 
 /**
- * Sends an IP approval template message with buttons to a LINE user.
- * Admin-facing feature — always uses bot 1.
+ * Sends an IP approval template message with buttons to a LINE user via the
+ * given bot (default bot 1).
  */
-export async function pushIPApprovalToUser(to: string, username: string, ip: string) {
+export async function pushIPApprovalToUser(
+  to: string,
+  username: string,
+  ip: string,
+  botIndex: BotIndex = 1
+) {
   try {
-    const client = getLineClient(1);
+    const client = getLineClient(botIndex);
     await client.pushMessage({
       to,
       messages: [
@@ -382,7 +387,41 @@ export async function pushIPApprovalToUser(to: string, username: string, ip: str
     });
     return { success: true };
   } catch (error) {
-    console.error('Error sending LINE IP approval push:', error);
-    return { success: false, error };
+    if (isQuotaExceededError(error)) {
+      markBotExhausted(botIndex);
+    }
+    console.error(`Error sending LINE IP approval push (Bot ${botIndex}):`, error);
+    return { success: false, error, is429: isQuotaExceededError(error) };
   }
+}
+
+/**
+ * Sends an IP approval template message to an admin using the active bot with
+ * immediate failover to the other bot if the active bot fails or has no ID.
+ */
+export async function pushIPApprovalToAdmin(
+  admin: { Line_User_ID?: string | null; Line_User_ID_2?: string | null },
+  username: string,
+  ip: string
+) {
+  const active = getActiveCustomerBot();
+  const other: BotIndex = active === 2 ? 1 : 2;
+  const activeId = active === 2 ? admin.Line_User_ID_2 : admin.Line_User_ID;
+  const otherId = active === 2 ? admin.Line_User_ID : admin.Line_User_ID_2;
+
+  if (activeId) {
+    const res = await pushIPApprovalToUser(activeId, username, ip, active);
+    if (res.success) return res;
+    console.warn(`[LINE Failover] Failed IP approval via Bot ${active}, retrying via Bot ${other}...`);
+  }
+
+  if (otherId && isBot2Configured()) {
+    const res = await pushIPApprovalToUser(otherId, username, ip, other);
+    if (res.success) {
+      console.log(`[LINE Failover] Successfully sent IP approval via failover Bot ${other}!`);
+      return res;
+    }
+  }
+
+  return { success: false, error: 'no LINE id could be reached (missing id or all bots failed)' };
 }

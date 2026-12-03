@@ -81,15 +81,18 @@ export async function POST(req: NextRequest) {
                     }
                 } catch {}
 
-                // 2. Try Master_Users as fallback (e.g. 'uni') — primary bot only
+                // 2. Try Master_Users as fallback (e.g. 'uni')
                 if (!custTarget) {
                     try {
                         const { data: userCust } = await supabase.from('Master_Users')
-                            .select('Line_User_ID')
+                            .select('Line_User_ID, Line_User_ID_2')
                             .ilike('Username', job.Customer_ID)
                             .maybeSingle()
-                        if (userCust?.Line_User_ID) {
-                            custTarget = { Line_User_ID: userCust.Line_User_ID }
+                        if (userCust && (userCust.Line_User_ID || userCust.Line_User_ID_2)) {
+                            custTarget = {
+                                Line_User_ID: userCust.Line_User_ID,
+                                Line_User_ID_2: userCust.Line_User_ID_2,
+                            }
                         }
                     } catch {}
                 }
