@@ -15,6 +15,7 @@ import {
 import { Sheet, Plus, Edit, Trash2, Save, X, ArrowLeft, Loader2, Table2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { useBranch } from "@/components/providers/branch-provider"
 
 type Draft = Omit<SheetMapEntry, "id">
 
@@ -30,12 +31,22 @@ const emptyDraft: Draft = {
 
 export default function SheetMappingPage() {
   const router = useRouter()
+  const { selectedBranch } = useBranch()
   const [rows, setRows] = useState<SheetMapEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
   const [showAdd, setShowAdd] = useState(false)
+
+  const activeBranch = selectedBranch && selectedBranch !== "All" ? selectedBranch.trim().toUpperCase() : null
+  const filteredRows = activeBranch
+    ? rows.filter((r) => {
+        const tab = (r.sheetTab || "").toUpperCase()
+        const kw = (r.keywords || "").toUpperCase()
+        return tab.includes(activeBranch) || kw.includes(activeBranch)
+      })
+    : rows
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -60,7 +71,14 @@ export default function SheetMappingPage() {
     return (specific.length ? Math.max(...specific) : 90) + 10
   }
 
-  const openAdd = () => { setShowAdd(true); setDraft({ ...emptyDraft, sortOrder: nextSortOrder() }) }
+  const openAdd = () => {
+    setShowAdd(true)
+    setDraft({
+      ...emptyDraft,
+      sheetTab: activeBranch ? `MASTER ${activeBranch}` : "",
+      sortOrder: nextSortOrder(),
+    })
+  }
 
   const validate = (d: Draft) => {
     if (!d.label.trim()) { toast.warning("กรอกชื่อลูกค้า/กลุ่ม"); return false }
@@ -155,16 +173,20 @@ export default function SheetMappingPage() {
 
         <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
           <div className="px-5 py-3 border-b border-border bg-muted/30 flex items-center gap-2 text-sm font-black text-foreground uppercase tracking-widest">
-            <Table2 size={16} className="text-primary" /> รายการเชื่อมชีต ({rows.length})
+            <Table2 size={16} className="text-primary" /> รายการเชื่อมชีต ({filteredRows.length}{activeBranch ? ` · สาขา ${activeBranch}` : ""})
           </div>
 
           {loading ? (
             <div className="flex items-center justify-center py-20"><Loader2 className="animate-spin text-primary" size={40} /></div>
-          ) : rows.length === 0 ? (
-            <div className="py-16 text-center text-muted-foreground text-sm font-medium">ยังไม่มีการเชื่อมชีต — กด "เพิ่มลูกค้า"</div>
+          ) : filteredRows.length === 0 ? (
+            <div className="py-16 text-center text-muted-foreground text-sm font-medium">
+              {activeBranch && rows.length > 0
+                ? `ไม่พบการเชื่อมชีตของสาขา ${activeBranch} — กด "เพิ่มลูกค้า" หรือเลือกสาขา All`
+                : 'ยังไม่มีการเชื่อมชีต — กด "เพิ่มลูกค้า"'}
+            </div>
           ) : (
             <div className="divide-y divide-border">
-              {rows.map((r) => (
+              {filteredRows.map((r) => (
                 editingId === r.id ? (
                   <div key={r.id} className="p-3">{renderDraftForm(() => saveEdit(r.id), cancel)}</div>
                 ) : (

@@ -179,13 +179,21 @@ export default function CustomersSettingsPage() {
       }
 
       // 2. Save Main Customer Data
+      const extractErrorMsg = (err: unknown, fallback: string) => {
+        if (err instanceof Error && err.message) return err.message
+        if (err && typeof err === 'object' && 'message' in err && typeof (err as { message?: unknown }).message === 'string') {
+          return (err as { message: string }).message
+        }
+        return fallback
+      }
+
       if (editingCustomer) {
         const result = await updateCustomer(formData.Customer_ID!, formData)
-        if (!result.success) throw new Error(result.error instanceof Error ? result.error.message : 'Update failed')
+        if (!result.success) throw new Error(extractErrorMsg(result.error, 'Update failed'))
         toast.success(t('common.toast.success_edit'))
       } else {
         const result = await createCustomer(formData)
-        if (!result.success) throw new Error(result.error instanceof Error ? result.error.message : 'Create failed')
+        if (!result.success) throw new Error(extractErrorMsg(result.error, 'Create failed'))
         toast.success(t('common.toast.success_save'))
       }
       setIsDialogOpen(false)

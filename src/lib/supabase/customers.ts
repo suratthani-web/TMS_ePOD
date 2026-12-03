@@ -127,6 +127,32 @@ export async function getAllCustomers(page?: number, limit?: number, query?: str
   }
 }
 
+function extractMissingColumn(message?: string): string | null {
+  if (!message) return null
+  const postgrestMatch = message.match(/Could not find the '([^']+)' column/i)
+  if (postgrestMatch?.[1]) return postgrestMatch[1]
+  const pgMatch = message.match(/column "([^"]+)"(?: of relation [^ ]+)? does not exist/i)
+  if (pgMatch?.[1]) return pgMatch[1]
+  if (/Invoice_Template/i.test(message)) return 'Invoice_Template'
+  if (/'Email'|column\s+.*Email/i.test(message)) return 'Email'
+  return null
+}
+
+async function runWithMissingColumnRetry<TData, TError extends { message?: string } | null>(
+  initialPayload: Record<string, unknown>,
+  run: (payload: Record<string, unknown>) => PromiseLike<{ data: TData; error: TError }>
+) {
+  const payload: Record<string, unknown> = { ...initialPayload }
+  let result = await run(payload)
+  for (let attempt = 0; attempt < 2 && result.error; attempt++) {
+    const missingCol = extractMissingColumn(result.error.message)
+    if (!missingCol || !(missingCol in payload)) break
+    delete payload[missingCol]
+    result = await run(payload)
+  }
+  return result
+}
+
 // Create customer
 export async function createCustomer(customerData: Partial<Customer>) {
   try {
@@ -150,7 +176,7 @@ export async function createCustomer(customerData: Partial<Customer>) {
         Customer_Name: customerData.Customer_Name,
         Contact_Person: customerData.Contact_Person,
         Phone: customerData.Phone,
-        // Email: customerData.Email,
+        Email: customerData.Email || null,
         Address: customerData.Address,
         Tax_ID: customerData.Tax_ID,
         Branch_ID: (isSuper && customerData.Branch_ID && customerData.Branch_ID !== 'All') 
@@ -168,22 +194,13 @@ export async function createCustomer(customerData: Partial<Customer>) {
         Invoice_Template: customerData.Invoice_Template || 'auto',
     }
 
-    let { data, error } = await supabase
-      .from('Master_Customers')
-      .insert(insertPayload)
-      .select()
-      .single()
-
-    if (error && /Invoice_Template/i.test(error.message || '')) {
-      const { Invoice_Template: _ignored, ...fallbackPayload } = insertPayload
-      const retry = await supabase
+    const { data, error } = await runWithMissingColumnRetry(insertPayload, (payload) =>
+      supabase
         .from('Master_Customers')
-        .insert(fallbackPayload)
+        .insert(payload)
         .select()
         .single()
-      data = retry.data
-      error = retry.error
-    }
+    )
     
     if (error) {
       return { success: false, error }
@@ -201,31 +218,24 @@ export async function updateCustomer(id: string, customerData: Partial<Customer>
     const isAdminUser = await isAdmin()
     const supabase = (isSuper || isAdminUser) ? await createAdminClient() : await createClient()
 
+    const { Customer_ID: _ignoredId, ...restCustomerData } = customerData
     const updatePayload: Partial<Customer> = {
-      ...customerData,
+      ...restCustomerData,
       ...(customerData.Invoice_Template !== undefined
         ? { Invoice_Template: customerData.Invoice_Template || 'auto' }
         : {}),
     }
 
-    let { data, error } = await supabase
-      .from('Master_Customers')
-      .update(updatePayload)
-      .eq('Customer_ID', id)
-      .select()
-      .single()
-
-    if (error && /Invoice_Template/i.test(error.message || '')) {
-      const { Invoice_Template: _ignored, ...fallbackPayload } = updatePayload
-      const retry = await supabase
-        .from('Master_Customers')
-        .update(fallbackPayload)
-        .eq('Customer_ID', id)
-        .select()
-        .single()
-      data = retry.data
-      error = retry.error
-    }
+    const { data, error } = await runWithMissingColumnRetry(
+      updatePayload as Record<string, unknown>,
+      (payload) =>
+        supabase
+          .from('Master_Customers')
+          .update(payload)
+          .eq('Customer_ID', id)
+          .select()
+          .single()
+    )
     
     if (error) {
       return { success: false, error }
