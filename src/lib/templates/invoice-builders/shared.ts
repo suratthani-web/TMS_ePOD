@@ -42,6 +42,142 @@ export async function addCompanyLogo(
 
 export const THIN_BORDER_SIDE: Partial<ExcelJS.Border> = { style: 'thin' }
 
+export const INVOICE_FONT_NAME = 'Angsana New'
+
+export const invoiceFont = (size = 14, bold = false): Partial<ExcelJS.Font> => ({
+  name: INVOICE_FONT_NAME,
+  size,
+  bold,
+})
+
+/**
+ * Writes the exact standardized 6-row invoice header (Logo + ต้นฉบับ + Title +
+ * Contractor/Customer metadata) identically for both Food Innova (16 cols) and KCCP (14 cols).
+ */
+export async function writeStandardInvoiceHeader(params: {
+  workbook: ExcelJS.Workbook
+  worksheet: ExcelJS.Worksheet
+  lastCol: number
+  accountingProfile: { company_name_th: string; address: string; tax_id: string }
+  custMeta: { name: string; address: string; taxId: string; phone: string }
+  issueDate: string
+  docNo: string
+}): Promise<void> {
+  const { workbook, worksheet, lastCol, accountingProfile, custMeta, issueDate, docNo } = params
+  const lastLetter = colLetter(lastCol)
+
+  await addCompanyLogo(workbook, worksheet)
+
+  // Row 1: ต้นฉบับ (top-right)
+  worksheet.getRow(1).height = 27.6
+  const origCell = worksheet.getCell(`${lastLetter}1`)
+  origCell.value = 'ต้นฉบับ'
+  origCell.font = invoiceFont(18, true)
+  origCell.alignment = { horizontal: 'right', vertical: 'bottom' }
+
+  // Row 2: ใบแจ้งหนี้ ค่าขนส่ง (B2..lastCol, border across A2..lastCol)
+  worksheet.mergeCells(`B2:${lastLetter}2`)
+  worksheet.getRow(2).height = 33.6
+  const titleCell = worksheet.getCell('B2')
+  titleCell.value = 'ใบแจ้งหนี้ ค่าขนส่ง'
+  titleCell.font = invoiceFont(24, true)
+  titleCell.alignment = { horizontal: 'center', vertical: 'middle' }
+  for (let c = 1; c <= lastCol; c++) {
+    worksheet.getRow(2).getCell(c).border = {
+      top: THIN_BORDER_SIDE,
+      bottom: THIN_BORDER_SIDE,
+      left: c === 1 ? THIN_BORDER_SIDE : undefined,
+      right: c === lastCol ? THIN_BORDER_SIDE : undefined,
+    }
+  }
+
+  // Row 3: ชื่อผู้รับจ้าง | Company | วันที่ | เลขที่
+  worksheet.getCell('A3').value = 'ชื่อผู้รับจ้าง'
+  worksheet.getCell('A3').font = invoiceFont(14, true)
+  worksheet.getCell('A3').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('B3:G3')
+  worksheet.getCell('B3').value = accountingProfile.company_name_th
+  worksheet.getCell('B3').font = invoiceFont(14, true)
+  worksheet.getCell('B3').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('H3:K3')
+  worksheet.getCell('H3').value = `วันที่ ${issueDate}`
+  worksheet.getCell('H3').font = invoiceFont(14, true)
+  worksheet.getCell('H3').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells(`L3:${lastLetter}3`)
+  worksheet.getCell('L3').value = `เลขที่ ${docNo}`
+  worksheet.getCell('L3').font = invoiceFont(14, true)
+  worksheet.getCell('L3').alignment = { horizontal: 'right', vertical: 'middle' }
+
+  // Row 4: ชื่อลูกค้า | Customer Name
+  worksheet.getCell('H4').value = 'ชื่อลูกค้า'
+  worksheet.getCell('H4').font = invoiceFont(14, true)
+  worksheet.getCell('H4').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells(`I4:${lastLetter}4`)
+  worksheet.getCell('I4').value = custMeta.name
+  worksheet.getCell('I4').font = invoiceFont(14, true)
+  worksheet.getCell('I4').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  // Row 5: ที่อยู่ | Contractor Address | ที่อยู่ | Customer Address
+  worksheet.getCell('A5').value = 'ที่อยู่'
+  worksheet.getCell('A5').font = invoiceFont(14, true)
+  worksheet.getCell('A5').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('B5:G5')
+  worksheet.getCell('B5').value = accountingProfile.address
+  worksheet.getCell('B5').font = invoiceFont(14, false)
+  worksheet.getCell('B5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+
+  worksheet.getCell('H5').value = 'ที่อยู่'
+  worksheet.getCell('H5').font = invoiceFont(14, true)
+  worksheet.getCell('H5').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells(`I5:${lastLetter}5`)
+  worksheet.getCell('I5').value = custMeta.address
+  worksheet.getCell('I5').font = invoiceFont(14, false)
+  worksheet.getCell('I5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+
+  // Row 6: Tax IDs (A6 & H6 left blank; values in B6:G6 and I6..lastCol)
+  worksheet.mergeCells('B6:G6')
+  worksheet.getCell('B6').value = `เลขประจำตัวผู้เสียภาษี : ${accountingProfile.tax_id}`
+  worksheet.getCell('B6').font = invoiceFont(14, false)
+  worksheet.getCell('B6').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells(`I6:${lastLetter}6`)
+  worksheet.getCell('I6').value = `เลขประจำตัวผู้เสียภาษี : ${custMeta.taxId}`
+  worksheet.getCell('I6').font = invoiceFont(14, false)
+  worksheet.getCell('I6').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.getRow(3).height = 22
+  worksheet.getRow(4).height = 22
+  worksheet.getRow(5).height = 32
+  worksheet.getRow(6).height = 22
+
+  // Outer box borders for left contractor box (A3:G6) and right customer box (H3:${lastLetter}6)
+  for (let r = 3; r <= 6; r++) {
+    const row = worksheet.getRow(r)
+    for (let c = 1; c <= 7; c++) {
+      row.getCell(c).border = {
+        top: r === 3 ? THIN_BORDER_SIDE : undefined,
+        bottom: r === 6 ? THIN_BORDER_SIDE : undefined,
+        left: c === 1 ? THIN_BORDER_SIDE : undefined,
+        right: c === 7 ? THIN_BORDER_SIDE : undefined,
+      }
+    }
+    for (let c = 8; c <= lastCol; c++) {
+      row.getCell(c).border = {
+        top: r === 3 ? THIN_BORDER_SIDE : undefined,
+        bottom: r === 6 ? THIN_BORDER_SIDE : undefined,
+        left: c === 8 ? THIN_BORDER_SIDE : undefined,
+        right: c === lastCol ? THIN_BORDER_SIDE : undefined,
+      }
+    }
+  }
+}
+
 export const THIN_BOX_BORDER: Partial<ExcelJS.Borders> = {
   top: THIN_BORDER_SIDE,
   left: THIN_BORDER_SIDE,
@@ -263,7 +399,7 @@ export function buildMergedTableHeader(
     }
     const cell = worksheet.getRow(startRow).getCell(c)
     cell.value = col.header
-    cell.font = { bold: true, size: 11 }
+    cell.font = invoiceFont(14, true)
     cell.fill = HEADER_GRAY_FILL
     cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }
 
@@ -336,12 +472,12 @@ export function appendTaxSummaryRows({
 
     const labelCell = row.getCell(labelStartCol)
     labelCell.value = label
-    labelCell.font = { bold: true, size: 10, color }
+    labelCell.font = { ...invoiceFont(14, true), color }
     labelCell.alignment = { horizontal: 'right', vertical: 'middle', wrapText: true }
 
     const valCell = row.getCell(valueCol)
     valCell.value = value
-    valCell.font = { bold: true, size: 11, color }
+    valCell.font = { ...invoiceFont(14, true), color }
     valCell.numFmt = '#,##0.00'
     valCell.alignment = { horizontal: 'right', vertical: 'middle' }
 
