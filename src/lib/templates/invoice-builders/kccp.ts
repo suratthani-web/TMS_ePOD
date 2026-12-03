@@ -6,6 +6,7 @@ import type { InvoiceBuilderInput } from './types'
 import {
   THIN_BORDER_SIDE,
   THIN_BOX_BORDER,
+  addCompanyLogo,
   appendTaxSummaryRows,
   asNum,
   asString,
@@ -16,6 +17,7 @@ import {
   parseDestinationItems,
   parseExtraCosts,
   resolveCustomerMeta,
+  round2,
 } from './shared'
 
 const KCCP_COLUMNS: Array<{ header: string; width: number }> = [
@@ -85,16 +87,18 @@ export async function buildKccpInvoiceWorkbook(
   const workbook = new ExcelJS.Workbook()
   const worksheet = workbook.addWorksheet('ใบแจ้งหนี้')
 
+  await addCompanyLogo(workbook, worksheet)
+
   // Header Rows 1-6
-  worksheet.getRow(1).height = 24
+  worksheet.getRow(1).height = 26
   const origCell = worksheet.getCell('N1')
   origCell.value = 'ต้นฉบับ'
   origCell.font = { bold: true, size: 16 }
   origCell.alignment = { horizontal: 'right', vertical: 'bottom' }
 
-  worksheet.mergeCells('A2:N2')
-  worksheet.getRow(2).height = 30
-  const titleCell = worksheet.getCell('A2')
+  worksheet.mergeCells('B2:N2')
+  worksheet.getRow(2).height = 32
+  const titleCell = worksheet.getCell('B2')
   titleCell.value = 'ใบแจ้งหนี้ ค่าขนส่ง'
   titleCell.font = { bold: true, size: 18 }
   titleCell.alignment = { horizontal: 'center', vertical: 'middle' }
@@ -111,51 +115,65 @@ export async function buildKccpInvoiceWorkbook(
   const docNo = asString(finalDoc.Invoice_ID || finalDoc.Billing_Note_ID || invoiceId)
   const issueDate = formatThaiDate(finalDoc.Issue_Date || finalDoc.Billing_Date)
 
-  // Left block: Contractor info (A3:G6)
-  worksheet.mergeCells('A3:G3')
-  worksheet.getCell('A3').value = accountingProfile.company_name_th
-  worksheet.getCell('A3').font = { bold: true, size: 11 }
+  // Row 3: Contractor name & Document metadata
+  worksheet.getCell('A3').value = 'ชื่อผู้รับจ้าง'
+  worksheet.getCell('A3').font = { bold: true, size: 10 }
   worksheet.getCell('A3').alignment = { horizontal: 'left', vertical: 'middle' }
 
-  worksheet.mergeCells('A4:G5')
-  worksheet.getCell('A4').value = accountingProfile.address
-  worksheet.getCell('A4').font = { size: 10 }
-  worksheet.getCell('A4').alignment = { horizontal: 'left', vertical: 'top', wrapText: true }
+  worksheet.mergeCells('B3:G3')
+  worksheet.getCell('B3').value = accountingProfile.company_name_th
+  worksheet.getCell('B3').font = { bold: true, size: 11 }
+  worksheet.getCell('B3').alignment = { horizontal: 'left', vertical: 'middle' }
 
-  worksheet.mergeCells('A6:G6')
-  worksheet.getCell('A6').value = `เลขที่ประจำตัวผู้เสียภาษี : ${accountingProfile.tax_id}`
-  worksheet.getCell('A6').font = { size: 10 }
-  worksheet.getCell('A6').alignment = { horizontal: 'left', vertical: 'middle' }
-
-  // Right block: Document & Customer info (H3:N6)
-  worksheet.mergeCells('H3:J3')
+  worksheet.mergeCells('H3:K3')
   worksheet.getCell('H3').value = `วันที่ ${issueDate}`
   worksheet.getCell('H3').font = { bold: true, size: 10 }
   worksheet.getCell('H3').alignment = { horizontal: 'left', vertical: 'middle' }
 
-  worksheet.mergeCells('K3:N3')
-  worksheet.getCell('K3').value = `เลขที่ ${docNo}`
-  worksheet.getCell('K3').font = { bold: true, size: 10 }
-  worksheet.getCell('K3').alignment = { horizontal: 'right', vertical: 'middle' }
+  worksheet.mergeCells('L3:N3')
+  worksheet.getCell('L3').value = `เลขที่ ${docNo}`
+  worksheet.getCell('L3').font = { bold: true, size: 10 }
+  worksheet.getCell('L3').alignment = { horizontal: 'right', vertical: 'middle' }
 
-  worksheet.mergeCells('H4:N4')
-  worksheet.getCell('H4').value = `ลูกค้า : ${custMeta.name}`
-  worksheet.getCell('H4').font = { bold: true, size: 11 }
-  worksheet.getCell('H4').alignment = { horizontal: 'left', vertical: 'middle' }
+  // Row 4: Customer name
+  worksheet.mergeCells('I4:N4')
+  worksheet.getCell('I4').value = custMeta.name
+  worksheet.getCell('I4').font = { bold: true, size: 11 }
+  worksheet.getCell('I4').alignment = { horizontal: 'left', vertical: 'middle' }
 
-  worksheet.mergeCells('H5:N5')
-  worksheet.getCell('H5').value = `ที่อยู่ : ${custMeta.address}`
-  worksheet.getCell('H5').font = { size: 10 }
-  worksheet.getCell('H5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+  // Row 5: Addresses
+  worksheet.getCell('A5').value = 'ที่อยู่'
+  worksheet.getCell('A5').font = { bold: true, size: 10 }
+  worksheet.getCell('A5').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('B5:G5')
+  worksheet.getCell('B5').value = accountingProfile.address
+  worksheet.getCell('B5').font = { size: 10 }
+  worksheet.getCell('B5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+
+  worksheet.getCell('H5').value = 'ที่อยู่'
+  worksheet.getCell('H5').font = { bold: true, size: 10 }
+  worksheet.getCell('H5').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('I5:N5')
+  worksheet.getCell('I5').value = custMeta.address
+  worksheet.getCell('I5').font = { size: 10 }
+  worksheet.getCell('I5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+
+  // Row 6: Tax IDs
+  worksheet.mergeCells('A6:G6')
+  worksheet.getCell('A6').value = `เลขประจำตัวผู้เสียภาษี : ${accountingProfile.tax_id}`
+  worksheet.getCell('A6').font = { size: 10 }
+  worksheet.getCell('A6').alignment = { horizontal: 'left', vertical: 'middle' }
 
   worksheet.mergeCells('H6:N6')
-  worksheet.getCell('H6').value = `เลขที่ประจำตัวผู้เสียภาษี : ${custMeta.taxId}`
+  worksheet.getCell('H6').value = `เลขประจำตัวผู้เสียภาษี : ${custMeta.taxId}`
   worksheet.getCell('H6').font = { size: 10 }
   worksheet.getCell('H6').alignment = { horizontal: 'left', vertical: 'middle' }
 
   worksheet.getRow(3).height = 20
   worksheet.getRow(4).height = 20
-  worksheet.getRow(5).height = 24
+  worksheet.getRow(5).height = 28
   worksheet.getRow(6).height = 20
 
   // Table header: Row 7-9
@@ -196,12 +214,14 @@ export async function buildKccpInvoiceWorkbook(
         dest = parsedDests.join(' → ') || asString(job.Route_Name).trim()
       }
 
-      const co2Value =
-        computeTripCarbon(
-          job as { Est_Distance_KM?: number | null; Vehicle_Type?: string | null; Weight_Kg?: number | null },
-          carbonFactors,
-          { fallbackKm: 12.5 }
-        )?.co2Kg ?? 0
+      const distKm = asNum(job.Est_Distance_KM)
+      const rawCo2 = distKm > 0
+        ? computeTripCarbon(
+            job as { Est_Distance_KM?: number | null; Vehicle_Type?: string | null; Weight_Kg?: number | null },
+            carbonFactors
+          )?.co2Kg ?? 0
+        : 0
+      const co2Value = round2(rawCo2)
 
       const baseWage = asNum(job.Price_Cust_Total)
       const extrasByCol: Record<number, number> = {
@@ -224,8 +244,9 @@ export async function buildKccpInvoiceWorkbook(
         extrasByCol[targetCol] += item.chargeCust
       }
 
-      const rowTotal =
+      const rowTotal = round2(
         baseWage + Object.values(extrasByCol).reduce((sum, val) => sum + val, 0)
+      )
 
       row.getCell(1).value = i + 1
       row.getCell(2).value = tripDate
@@ -281,12 +302,6 @@ export async function buildKccpInvoiceWorkbook(
   const summaryRowObj = worksheet.getRow(sumRow)
   summaryRowObj.height = 24
 
-  worksheet.mergeCells(sumRow, 1, sumRow, 6)
-  const labelCell = summaryRowObj.getCell(1)
-  labelCell.value = 'รวมปริมาณคาร์บอนฟุตพริ้นท์ (kgCO2e) และค่าขนส่ง'
-  labelCell.font = { bold: true, size: 10 }
-  labelCell.alignment = { horizontal: 'right', vertical: 'middle' }
-
   for (let c = 1; c <= 6; c++) {
     summaryRowObj.getCell(c).border = THIN_BOX_BORDER
   }
@@ -296,7 +311,7 @@ export async function buildKccpInvoiceWorkbook(
     const cell = summaryRowObj.getCell(c)
     cell.value = {
       formula: `SUM(${letter}${firstDataRow}:${letter}${lastRow})`,
-      result: colSums[c] || 0,
+      result: round2(colSums[c] || 0),
     }
     cell.font = { bold: true, size: 11 }
     cell.numFmt = '#,##0.00'
@@ -314,7 +329,7 @@ export async function buildKccpInvoiceWorkbook(
     worksheet,
     finalDoc,
     summaryRow: sumRow,
-    subtotal: colSums[14] || 0,
+    subtotal: round2(colSums[14] || 0),
     labelStartCol: 10, // J
     labelEndCol: 13, // M
     valueCol: 14, // N
@@ -324,12 +339,12 @@ export async function buildKccpInvoiceWorkbook(
   const signLabelRow = lastSummaryRow + 2
   worksheet.getRow(lastSummaryRow + 1).height = 10
 
-  const signBoxes: Array<[number, number, string]> = [
-    [10, 11, 'ผู้จัดทำ'],
-    [13, 14, 'ผู้รับเอกสาร'],
+  const signBoxes: Array<[number, number, string, string]> = [
+    [10, 11, 'ผู้จัดทำ', `วันที่ ${issueDate}`],
+    [13, 14, 'ผู้รับเอกสาร', 'วันที่'],
   ]
 
-  for (const [c1, c2, label] of signBoxes) {
+  for (const [c1, c2, label, dateText] of signBoxes) {
     worksheet.mergeCells(signLabelRow, c1, signLabelRow, c2)
     const lab = worksheet.getRow(signLabelRow).getCell(c1)
     lab.value = label
@@ -345,7 +360,7 @@ export async function buildKccpInvoiceWorkbook(
 
     worksheet.mergeCells(signLabelRow + 3, c1, signLabelRow + 3, c2)
     const dateCell = worksheet.getRow(signLabelRow + 3).getCell(c1)
-    dateCell.value = 'วันที่ ____/____/______'
+    dateCell.value = dateText
     dateCell.font = { size: 10 }
     dateCell.alignment = { horizontal: 'center', vertical: 'middle' }
   }

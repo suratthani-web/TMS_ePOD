@@ -1,4 +1,44 @@
 import ExcelJS from 'exceljs'
+import { INVOICE_TEMPLATE_LUMP_SUM_BASE64 } from '@/lib/templates/invoice_template_base64'
+
+let cachedLogoBuffer: Buffer | null | undefined = undefined
+
+export const round2 = (n: number): number =>
+  Math.round((n + Number.EPSILON) * 100) / 100
+
+/**
+ * Extracts and caches the company logo PNG from the bundled lump-sum invoice template,
+ * then places it in the top-left corner of the worksheet. Failures never break export.
+ */
+export async function addCompanyLogo(
+  workbook: ExcelJS.Workbook,
+  worksheet: ExcelJS.Worksheet
+): Promise<void> {
+  try {
+    if (cachedLogoBuffer === undefined) {
+      const tmpWb = new ExcelJS.Workbook()
+      const templateBuffer = Buffer.from(INVOICE_TEMPLATE_LUMP_SUM_BASE64, 'base64')
+      await tmpWb.xlsx.load(templateBuffer as unknown as ArrayBuffer)
+      const media = (
+        tmpWb.model as unknown as {
+          media?: Array<{ buffer?: Buffer; extension?: string }>
+        }
+      ).media
+      cachedLogoBuffer = media?.[0]?.buffer ?? null
+    }
+    if (!cachedLogoBuffer) return
+    const imageId = workbook.addImage({
+      buffer: cachedLogoBuffer as unknown as ExcelJS.Buffer,
+      extension: 'png',
+    })
+    worksheet.addImage(imageId, {
+      tl: { col: 0.1, row: 0.1 },
+      ext: { width: 92, height: 48 },
+    })
+  } catch {
+    // Logo insertion is decorative; never break invoice export if it fails
+  }
+}
 
 export const THIN_BORDER_SIDE: Partial<ExcelJS.Border> = { style: 'thin' }
 

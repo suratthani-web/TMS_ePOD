@@ -4,6 +4,7 @@ import type { InvoiceBuilderInput } from './types'
 import {
   THIN_BORDER_SIDE,
   THIN_BOX_BORDER,
+  addCompanyLogo,
   appendTaxSummaryRows,
   asNum,
   asString,
@@ -15,6 +16,7 @@ import {
   formatThaiDate,
   parseExtraCosts,
   resolveCustomerMeta,
+  round2,
 } from './shared'
 
 const FOOD_INNOVA_COLUMNS: Array<{ header: string; width: number }> = [
@@ -79,16 +81,18 @@ export async function buildFoodInnovaInvoiceWorkbook(
   const workbook = new ExcelJS.Workbook()
   const worksheet = workbook.addWorksheet('ใบแจ้งหนี้')
 
+  await addCompanyLogo(workbook, worksheet)
+
   // Header Rows 1-6
-  worksheet.getRow(1).height = 24
+  worksheet.getRow(1).height = 26
   const origCell = worksheet.getCell('P1')
   origCell.value = 'ต้นฉบับ'
   origCell.font = { bold: true, size: 16 }
   origCell.alignment = { horizontal: 'right', vertical: 'bottom' }
 
-  worksheet.mergeCells('A2:P2')
-  worksheet.getRow(2).height = 30
-  const titleCell = worksheet.getCell('A2')
+  worksheet.mergeCells('C2:P2')
+  worksheet.getRow(2).height = 32
+  const titleCell = worksheet.getCell('C2')
   titleCell.value = 'ใบแจ้งหนี้ ค่าขนส่ง'
   titleCell.font = { bold: true, size: 18 }
   titleCell.alignment = { horizontal: 'center', vertical: 'middle' }
@@ -105,51 +109,73 @@ export async function buildFoodInnovaInvoiceWorkbook(
   const docNo = asString(finalDoc.Invoice_ID || finalDoc.Billing_Note_ID || invoiceId)
   const docDate = formatThaiDate(finalDoc.Issue_Date || finalDoc.Billing_Date)
 
-  // Left block: Contractor info (A3:F6)
-  worksheet.mergeCells('A3:F3')
-  worksheet.getCell('A3').value = accountingProfile.company_name_th
-  worksheet.getCell('A3').font = { bold: true, size: 11 }
+  // Row 3: Contractor name & Document metadata
+  worksheet.mergeCells('A3:B3')
+  worksheet.getCell('A3').value = 'ชื่อผู้รับจ้าง'
+  worksheet.getCell('A3').font = { bold: true, size: 10 }
   worksheet.getCell('A3').alignment = { horizontal: 'left', vertical: 'middle' }
 
-  worksheet.mergeCells('A4:F5')
-  worksheet.getCell('A4').value = accountingProfile.address
-  worksheet.getCell('A4').font = { size: 10 }
-  worksheet.getCell('A4').alignment = { horizontal: 'left', vertical: 'top', wrapText: true }
+  worksheet.mergeCells('C3:F3')
+  worksheet.getCell('C3').value = accountingProfile.company_name_th
+  worksheet.getCell('C3').font = { bold: true, size: 11 }
+  worksheet.getCell('C3').alignment = { horizontal: 'left', vertical: 'middle' }
 
+  worksheet.mergeCells('G3:J3')
+  worksheet.getCell('G3').value = `วันที่ ${docDate}`
+  worksheet.getCell('G3').font = { bold: true, size: 10 }
+  worksheet.getCell('G3').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('K3:P3')
+  worksheet.getCell('K3').value = `เลขที่ ${docNo}`
+  worksheet.getCell('K3').font = { bold: true, size: 10 }
+  worksheet.getCell('K3').alignment = { horizontal: 'right', vertical: 'middle' }
+
+  // Row 4: Customer name
+  worksheet.mergeCells('G4:H4')
+  worksheet.getCell('G4').value = 'ชื่อลูกค้า'
+  worksheet.getCell('G4').font = { bold: true, size: 10 }
+  worksheet.getCell('G4').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('I4:P4')
+  worksheet.getCell('I4').value = custMeta.name
+  worksheet.getCell('I4').font = { bold: true, size: 11 }
+  worksheet.getCell('I4').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  // Row 5: Addresses
+  worksheet.mergeCells('A5:B5')
+  worksheet.getCell('A5').value = 'ที่อยู่'
+  worksheet.getCell('A5').font = { bold: true, size: 10 }
+  worksheet.getCell('A5').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('C5:F5')
+  worksheet.getCell('C5').value = accountingProfile.address
+  worksheet.getCell('C5').font = { size: 10 }
+  worksheet.getCell('C5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+
+  worksheet.mergeCells('G5:H5')
+  worksheet.getCell('G5').value = 'ที่อยู่'
+  worksheet.getCell('G5').font = { bold: true, size: 10 }
+  worksheet.getCell('G5').alignment = { horizontal: 'left', vertical: 'middle' }
+
+  worksheet.mergeCells('I5:P5')
+  worksheet.getCell('I5').value = custMeta.address
+  worksheet.getCell('I5').font = { size: 10 }
+  worksheet.getCell('I5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
+
+  // Row 6: Tax IDs
   worksheet.mergeCells('A6:F6')
   worksheet.getCell('A6').value = `เลขที่ประจำตัวผู้เสียภาษี : ${accountingProfile.tax_id}`
   worksheet.getCell('A6').font = { size: 10 }
   worksheet.getCell('A6').alignment = { horizontal: 'left', vertical: 'middle' }
 
-  // Right block: Document & Customer info (G3:P6)
-  worksheet.mergeCells('G3:K3')
-  worksheet.getCell('G3').value = `วันที่ : ${docDate}`
-  worksheet.getCell('G3').font = { bold: true, size: 10 }
-  worksheet.getCell('G3').alignment = { horizontal: 'left', vertical: 'middle' }
-
-  worksheet.mergeCells('L3:P3')
-  worksheet.getCell('L3').value = `เลขที่ : ${docNo}`
-  worksheet.getCell('L3').font = { bold: true, size: 10 }
-  worksheet.getCell('L3').alignment = { horizontal: 'right', vertical: 'middle' }
-
-  worksheet.mergeCells('G4:P4')
-  worksheet.getCell('G4').value = `ลูกค้า : ${custMeta.name}`
-  worksheet.getCell('G4').font = { bold: true, size: 11 }
-  worksheet.getCell('G4').alignment = { horizontal: 'left', vertical: 'middle' }
-
-  worksheet.mergeCells('G5:P5')
-  worksheet.getCell('G5').value = `ที่อยู่ : ${custMeta.address}`
-  worksheet.getCell('G5').font = { size: 10 }
-  worksheet.getCell('G5').alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }
-
   worksheet.mergeCells('G6:P6')
-  worksheet.getCell('G6').value = `เลขที่ประจำตัวผู้เสียภาษี : ${custMeta.taxId}${custMeta.phone ? `   โทร : ${custMeta.phone}` : ''}`
+  worksheet.getCell('G6').value = `เลขที่ประจำตัวผู้เสียภาษี : ${custMeta.taxId}${custMeta.phone ? ` / โทร : ${custMeta.phone}` : ''}`
   worksheet.getCell('G6').font = { size: 10 }
   worksheet.getCell('G6').alignment = { horizontal: 'left', vertical: 'middle' }
 
   worksheet.getRow(3).height = 20
   worksheet.getRow(4).height = 20
-  worksheet.getRow(5).height = 24
+  worksheet.getRow(5).height = 28
   worksheet.getRow(6).height = 20
 
   // Table header: Row 7-8
@@ -223,9 +249,10 @@ export async function buildFoodInnovaInvoiceWorkbook(
       extrasByCol[targetCol] += item.chargeCust
     }
 
-    const rowTotal =
+    const rowTotal = round2(
       baseWage +
       Object.values(extrasByCol).reduce((sum, val) => sum + val, 0)
+    )
 
     effectiveSpecs.forEach((spec, idx) => {
       const isMain = idx === 0
@@ -305,7 +332,7 @@ export async function buildFoodInnovaInvoiceWorkbook(
     const cell = summaryRowObj.getCell(c)
     cell.value = {
       formula: `SUM(${letter}${firstDataRow}:${letter}${lastDataRow})`,
-      result: colSums[c] || 0,
+      result: round2(colSums[c] || 0),
     }
     cell.font = { bold: true, size: 11 }
     cell.numFmt = '#,##0.00'
@@ -323,7 +350,7 @@ export async function buildFoodInnovaInvoiceWorkbook(
     worksheet,
     finalDoc,
     summaryRow: sumRow,
-    subtotal: colSums[16] || 0,
+    subtotal: round2(colSums[16] || 0),
     labelStartCol: 14, // N
     labelEndCol: 15, // O
     valueCol: 16, // P
@@ -333,12 +360,12 @@ export async function buildFoodInnovaInvoiceWorkbook(
   const signLabelRow = lastSummaryRow + 2
   worksheet.getRow(lastSummaryRow + 1).height = 10
 
-  const signBoxes: Array<[number, number, string]> = [
-    [9, 11, 'ผู้จัดทำเอกสาร'],
-    [14, 15, 'ผู้รับเอกสาร'],
+  const signBoxes: Array<[number, number, string, string]> = [
+    [9, 11, 'ผู้จัดทำเอกสาร', `วันที่ ${docDate}`],
+    [14, 15, 'ผู้รับเอกสาร', 'วันที่'],
   ]
 
-  for (const [c1, c2, label] of signBoxes) {
+  for (const [c1, c2, label, dateText] of signBoxes) {
     worksheet.mergeCells(signLabelRow, c1, signLabelRow, c2)
     const lab = worksheet.getRow(signLabelRow).getCell(c1)
     lab.value = label
@@ -354,7 +381,7 @@ export async function buildFoodInnovaInvoiceWorkbook(
 
     worksheet.mergeCells(signLabelRow + 3, c1, signLabelRow + 3, c2)
     const dateCell = worksheet.getRow(signLabelRow + 3).getCell(c1)
-    dateCell.value = 'วันที่ ____/____/______'
+    dateCell.value = dateText
     dateCell.font = { size: 10 }
     dateCell.alignment = { horizontal: 'center', vertical: 'middle' }
   }
