@@ -13,6 +13,13 @@ export interface ReportFilters {
   branchId?: string
 }
 
+// Timestamp columns: a bare 'YYYY-MM-DD' upper bound means 00:00 of that day and
+// drops the whole last day. Fuel_Logs.Date_Time is local time (no offset);
+// Repair_Tickets.Date_Report is timestamptz, so pin Thai time (+07:00).
+const endOfDayLocal = (d: string) => `${d}T23:59:59`
+const startOfDayTH = (d: string) => `${d}T00:00:00+07:00`
+const endOfDayTH = (d: string) => `${d}T23:59:59.999+07:00`
+
 export async function getFilteredReportData(filters: ReportFilters): Promise<{ 
   data: Record<string, unknown>[], 
   columns: string[], 
@@ -179,7 +186,7 @@ export async function getFilteredReportData(filters: ReportFilters): Promise<{
             .select('*')
             .order('Date_Time', { ascending: false })
           if (filters.dateFrom) query = query.gte('Date_Time', filters.dateFrom)
-          if (filters.dateTo) query = query.lte('Date_Time', filters.dateTo)
+          if (filters.dateTo) query = query.lte('Date_Time', endOfDayLocal(filters.dateTo))
           if (effectiveBranch && effectiveBranch !== 'All') query = query.eq('Branch_ID', effectiveBranch)
           return query
         })
@@ -205,8 +212,8 @@ export async function getFilteredReportData(filters: ReportFilters): Promise<{
             .from('Repair_Tickets')
             .select('*')
             .order('Date_Report', { ascending: false })
-          if (filters.dateFrom) query = query.gte('Date_Report', filters.dateFrom)
-          if (filters.dateTo) query = query.lte('Date_Report', filters.dateTo)
+          if (filters.dateFrom) query = query.gte('Date_Report', startOfDayTH(filters.dateFrom))
+          if (filters.dateTo) query = query.lte('Date_Report', endOfDayTH(filters.dateTo))
           if (filters.status && filters.status !== 'all') query = query.eq('Status', filters.status)
           return query
         })
@@ -248,7 +255,7 @@ export async function getFilteredReportData(filters: ReportFilters): Promise<{
             .select('Vehicle_Plate, Price_Total')
             .in('Vehicle_Plate', plates)
           if (filters.dateFrom) fuelQuery = fuelQuery.gte('Date_Time', filters.dateFrom)
-          if (filters.dateTo) fuelQuery = fuelQuery.lte('Date_Time', filters.dateTo)
+          if (filters.dateTo) fuelQuery = fuelQuery.lte('Date_Time', endOfDayLocal(filters.dateTo))
           return fuelQuery
         })
 
@@ -259,8 +266,8 @@ export async function getFilteredReportData(filters: ReportFilters): Promise<{
             .select('Vehicle_Plate, Cost_Total')
             .in('Vehicle_Plate', plates)
             .in('Status', ['Completed', 'เสร็จสิ้น', 'ซ่อมเสร็จ'])
-          if (filters.dateFrom) maintQuery = maintQuery.gte('Date_Report', filters.dateFrom)
-          if (filters.dateTo) maintQuery = maintQuery.lte('Date_Report', filters.dateTo)
+          if (filters.dateFrom) maintQuery = maintQuery.gte('Date_Report', startOfDayTH(filters.dateFrom))
+          if (filters.dateTo) maintQuery = maintQuery.lte('Date_Report', endOfDayTH(filters.dateTo))
           return maintQuery
         })
 
